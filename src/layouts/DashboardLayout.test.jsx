@@ -1,0 +1,89 @@
+
+import { cleanup, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { DemoProvider } from '../context/DemoContext';
+import { ToastProvider } from '../context/ToastContext';
+import { RequireRole } from './DashboardLayout';
+
+function renderProtectedRoute(role, allowed, path = '/protected') {
+  if (role) {
+    window.localStorage.setItem(
+      'cc-user',
+      JSON.stringify({
+        name: 'Test User',
+        email: 'test@example.com',
+        role,
+      }),
+    );
+  }
+
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <ToastProvider>
+        <DemoProvider>
+          <Routes>
+            <Route path="/login" element={<p>Login page reached</p>} />
+            <Route path="/app" element={<p>Dashboard reached</p>} />
+            <Route element={<RequireRole allowed={allowed} />}>
+              <Route path="/protected" element={<p>Protected page reached</p>} />
+            </Route>
+          </Routes>
+        </DemoProvider>
+      </ToastProvider>
+    </MemoryRouter>,
+  );
+}
+
+describe('role-based route protection', () => {
+  beforeEach(() => window.localStorage.clear());
+  afterEach(cleanup);
+
+  it('redirects unauthenticated users to login', () => {
+    renderProtectedRoute(null, ['student']);
+
+    expect(screen.getByText('Login page reached')).toBeInTheDocument();
+  });
+
+  it('allows students to access student routes', () => {
+    renderProtectedRoute('student', ['student']);
+
+    expect(screen.getByText('Protected page reached')).toBeInTheDocument();
+  });
+
+  it('prevents students from accessing recruiter routes', () => {
+    renderProtectedRoute('student', ['recruiter']);
+
+    expect(screen.getByText('Dashboard reached')).toBeInTheDocument();
+  });
+
+  it('prevents recruiters from accessing admin routes', () => {
+    renderProtectedRoute('recruiter', ['admin']);
+
+    expect(screen.getByText('Dashboard reached')).toBeInTheDocument();
+  });
+
+  it('prevents admins from accessing student routes', () => {
+    renderProtectedRoute('admin', ['student']);
+
+    expect(screen.getByText('Dashboard reached')).toBeInTheDocument();
+  });
+
+  it('allows recruiters to access recruiter routes', () => {
+    renderProtectedRoute('recruiter', ['recruiter']);
+
+    expect(screen.getByText('Protected page reached')).toBeInTheDocument();
+  });
+
+  it('allows admins to access admin routes', () => {
+    renderProtectedRoute('admin', ['admin']);
+
+    expect(screen.getByText('Protected page reached')).toBeInTheDocument();
+  });
+
+  it('allows multiple authorized roles', () => {
+    renderProtectedRoute('recruiter', ['admin', 'recruiter']);
+
+    expect(screen.getByText('Protected page reached')).toBeInTheDocument();
+  });
+});
