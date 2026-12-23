@@ -1,0 +1,158 @@
+
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { DemoProvider } from '../context/DemoContext';
+import { ToastProvider } from '../context/ToastContext';
+import { ApplicantsPage } from './RecruiterPages';
+
+function renderApplicantsPage() {
+  return render(
+    <MemoryRouter>
+      <ToastProvider>
+        <DemoProvider>
+          <ApplicantsPage />
+        </DemoProvider>
+      </ToastProvider>
+    </MemoryRouter>,
+  );
+}
+
+describe('recruiter applicant management', () => {
+  beforeEach(() => window.localStorage.clear());
+  afterEach(cleanup);
+
+  it('displays all applicants', () => {
+    renderApplicantsPage();
+
+    expect(screen.getByText('Jordan Lee')).toBeInTheDocument();
+    expect(screen.getByText('Avery Chen')).toBeInTheDocument();
+    expect(screen.getByText('Sam Rivera')).toBeInTheDocument();
+    expect(screen.getByText('Taylor Morgan')).toBeInTheDocument();
+  });
+
+  it('searches applicants by name', () => {
+    renderApplicantsPage();
+
+    fireEvent.change(screen.getByLabelText('Search applicants'), {
+      target: { value: 'Jordan' },
+    });
+
+    expect(screen.getByText('Jordan Lee')).toBeInTheDocument();
+    expect(screen.queryByText('Avery Chen')).not.toBeInTheDocument();
+  });
+
+  it('searches applicants by email and role', () => {
+    renderApplicantsPage();
+
+    const search = screen.getByLabelText('Search applicants');
+
+    fireEvent.change(search, {
+      target: { value: 'taylor.morgan@campus.edu' },
+    });
+
+    expect(screen.getByText('Taylor Morgan')).toBeInTheDocument();
+
+    fireEvent.change(search, {
+      target: { value: 'Data Analyst' },
+    });
+
+    expect(screen.getByText('Sam Rivera')).toBeInTheDocument();
+  });
+
+  it('filters applicants by status', () => {
+    renderApplicantsPage();
+
+    fireEvent.change(screen.getByLabelText('Filter by applicant status'), {
+      target: { value: 'Shortlisted' },
+    });
+
+    expect(screen.getByText('Avery Chen')).toBeInTheDocument();
+    expect(screen.queryByText('Jordan Lee')).not.toBeInTheDocument();
+    expect(screen.queryByText('Taylor Morgan')).not.toBeInTheDocument();
+  });
+
+  it('sorts applicants alphabetically by name', () => {
+    renderApplicantsPage();
+
+    fireEvent.change(screen.getByLabelText('Sort applicants'), {
+      target: { value: 'Name A–Z' },
+    });
+
+    const rows = screen.getAllByRole('row').slice(1);
+    const names = rows.map((row) =>
+      within(row).getByText(/Jordan Lee|Avery Chen|Sam Rivera|Taylor Morgan/).textContent,
+    );
+
+    expect(names).toEqual([
+      'Avery Chen',
+      'Jordan Lee',
+      'Sam Rivera',
+      'Taylor Morgan',
+    ]);
+  });
+
+  it('displays an applicant profile', () => {
+    renderApplicantsPage();
+
+    const row = screen.getByText('Jordan Lee').closest('tr');
+
+    fireEvent.click(
+      within(row).getByRole('button', { name: 'View profile' }),
+    );
+
+    expect(screen.getAllByText('jordan.lee@campus.edu')).toHaveLength(2);
+    expect(screen.getAllByText('Frontend Engineer')).toHaveLength(2);
+    expect(screen.getByText('Recruiter actions')).toBeInTheDocument();
+  });
+
+  it('shortlists an applicant and persists the status', () => {
+    renderApplicantsPage();
+
+    const row = screen.getByText('Jordan Lee').closest('tr');
+
+    fireEvent.click(
+      within(row).getByRole('button', { name: 'View profile' }),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /shortlist/i }));
+
+    const stored = JSON.parse(
+      window.localStorage.getItem('cc-applicants'),
+    );
+
+    expect(
+      stored.find((person) => person.id === 'student-1').status,
+    ).toBe('Shortlisted');
+  });
+
+  it('rejects an applicant and persists the status', () => {
+    renderApplicantsPage();
+
+    const row = screen.getByText('Jordan Lee').closest('tr');
+
+    fireEvent.click(
+      within(row).getByRole('button', { name: 'View profile' }),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /reject/i }));
+
+    const stored = JSON.parse(
+      window.localStorage.getItem('cc-applicants'),
+    );
+
+    expect(
+      stored.find((person) => person.id === 'student-1').status,
+    ).toBe('Rejected');
+  });
+
+  it('displays an empty state when no applicants match', () => {
+    renderApplicantsPage();
+
+    fireEvent.change(screen.getByLabelText('Search applicants'), {
+      target: { value: 'NonExistingCandidate123' },
+    });
+
+    expect(screen.getByText('No applicants found')).toBeInTheDocument();
+  });
+});
