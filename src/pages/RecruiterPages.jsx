@@ -6,7 +6,7 @@ import {
 } from 'recharts';
 import { useDemo } from '../context/DemoContext';
 import { useToast } from '../context/ToastContext';
-import { Avatar, Button, ConfirmDialog, EmptyState, Modal, PageHeader, SectionTitle, StatusBadge } from '../components/UI';
+import { Avatar, Button, ConfirmDialog, EmptyState, Modal, PageHeader, SectionTitle, StatusBadge, TabList } from '../components/UI';
 
 const recruiterTrend = [
   { month: 'Sep', applications: 18 }, { month: 'Oct', applications: 27 },
@@ -80,7 +80,7 @@ export function PostingsPage() {
   return <div className="page-content">
     <PageHeader eyebrow="Your opportunities" title="Manage postings." description="Create, update, and keep track of the roles you’re sharing." action={<Button onClick={() => edit(null)}><CirclePlus size={15} /> Create posting</Button>} />
     <div className="toolbar">
-      <div className="tabs" role="tablist" aria-label="Posting type"><button className={`tab-button${type === 'Job' ? ' active' : ''}`} role="tab" aria-selected={type === 'Job'} onClick={() => setType('Job')}>Jobs ({jobs.length})</button><button className={`tab-button${type === 'Internship' ? ' active' : ''}`} role="tab" aria-selected={type === 'Internship'} onClick={() => setType('Internship')}>Internships ({internships.length})</button></div>
+      <TabList label="Posting type" value={type} options={[{ value: 'Job', label: `Jobs (${jobs.length})` }, { value: 'Internship', label: `Internships (${internships.length})` }]} onChange={setType} />
       <div className="search-field"><Search size={15} /><input className="field" placeholder="Search postings..." value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search postings" /></div>
     </div>
     <section className="card"><div className="table-wrap">{filtered.length ? <table className="data-table"><thead><tr><th>Position</th><th>Location</th><th>Applicants</th><th>Posted</th><th>Status</th><th>Actions</th></tr></thead><tbody>{filtered.map((item, index) => <tr key={item.id}><td><div className="table-person"><span className={`company-logo mini-logo ${item.color}`}>{item.logo}</span><span><strong>{item.title}</strong><small>{item.company} · {item.category}</small></span></div></td><td>{item.location}</td><td>{[18, 12, 9, 7, 5][index % 5]}</td><td>{item.posted}</td><td><span className="status-pill status-shortlisted">Active</span></td><td><div className="table-actions"><button className="icon-button" aria-label={`Edit ${item.title}`} onClick={() => edit(item)}><Pencil size={14} /></button><button className="icon-button delete-action" aria-label={`Delete ${item.title}`} onClick={() => setDeleteTarget(item)}><Trash2 size={14} /></button></div></td></tr>)}</tbody></table> : <EmptyState title="No postings match" description="Try a different search, or create a new opportunity." action={<Button onClick={() => edit(null)}>Create posting</Button>} />}</div></section>

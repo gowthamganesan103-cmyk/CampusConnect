@@ -118,6 +118,40 @@ export function SectionTitle({ title, subtitle, action }) {
   return <div className="section-title"><div><h3>{title}</h3>{subtitle && <p>{subtitle}</p>}</div>{action}</div>;
 }
 
+export function TabList({ label, value, options, onChange, className = 'tabs' }) {
+  const handleKeyDown = (event, index) => {
+    let nextIndex;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % options.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + options.length) % options.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = options.length - 1;
+    else return;
+
+    event.preventDefault();
+    event.currentTarget.parentElement.querySelectorAll('[role="tab"]')[nextIndex].focus();
+    onChange(options[nextIndex].value);
+  };
+
+  return (
+    <div className={className} role="tablist" aria-label={label}>
+      {options.map((option, index) => (
+        <button
+          type="button"
+          key={option.value}
+          className={`tab-button${value === option.value ? ' active' : ''}`}
+          role="tab"
+          aria-selected={value === option.value}
+          tabIndex={value === option.value ? 0 : -1}
+          onClick={() => onChange(option.value)}
+          onKeyDown={(event) => handleKeyDown(event, index)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function SuccessMark() {
   return <CheckCircle2 className="success-mark" size={38} />;
 }

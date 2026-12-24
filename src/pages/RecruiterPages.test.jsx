@@ -43,6 +43,22 @@ describe('recruiter applicant management', () => {
     expect(screen.getByText('Taylor Morgan')).toBeInTheDocument();
   });
 
+  describe('recruiter posting navigation', () => {
+    beforeEach(() => window.localStorage.clear());
+    afterEach(cleanup);
+
+    it('switches posting tabs with arrow keys', () => {
+      renderPostingsPage();
+      const jobsTab = screen.getByRole('tab', { name: /Jobs/ });
+      fireEvent.keyDown(jobsTab, { key: 'ArrowRight' });
+
+      const internshipsTab = screen.getByRole('tab', { name: /Internships/ });
+      expect(internshipsTab).toHaveFocus();
+      expect(internshipsTab).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByText('Visual Design Intern')).toBeInTheDocument();
+    });
+  });
+
   it('searches applicants by name', () => {
     renderApplicantsPage();
 

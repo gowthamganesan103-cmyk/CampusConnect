@@ -50,6 +50,24 @@ describe('admin management workflows', () => {
     expect(screen.queryByText('Morgan Patel')).not.toBeInTheDocument();
   });
 
+  it('moves through management tabs with arrow and Home/End keys', () => {
+    renderAdmin();
+    const studentsTab = screen.getByRole('tab', { name: 'Students' });
+
+    fireEvent.keyDown(studentsTab, { key: 'ArrowRight' });
+    const recruitersTab = screen.getByRole('tab', { name: 'Recruiters' });
+    expect(recruitersTab).toHaveFocus();
+    expect(recruitersTab).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.keyDown(recruitersTab, { key: 'Home' });
+    expect(studentsTab).toHaveFocus();
+    expect(studentsTab).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.keyDown(studentsTab, { key: 'End' });
+    expect(screen.getByRole('tab', { name: 'Applications' })).toHaveFocus();
+    expect(screen.getByLabelText('Update status for Frontend Engineer')).toBeInTheDocument();
+  });
+
   it('approves a pending student and persists the status', () => {
     renderAdmin();
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
