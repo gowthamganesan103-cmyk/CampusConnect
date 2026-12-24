@@ -16,6 +16,17 @@ const emptyProfile = {
   resumeName: '',
 };
 
+function applicationNoteForStatus(status) {
+  const notes = {
+    Applied: 'Application submitted successfully.',
+    'In review': 'Your application is being reviewed by the hiring team.',
+    Interview: 'The hiring team would like to invite you to an interview.',
+    Shortlisted: 'The team would like to learn more about your application.',
+    Rejected: 'The team decided to move forward with other candidates.',
+  };
+  return notes[status] || `Your application status changed to ${status}.`;
+}
+
 function getInitial(key, fallback) {
   return readStorage(key, fallback);
 }
@@ -121,7 +132,10 @@ export function DemoProvider({ children }) {
   }, [internships, jobs, persist]);
 
   const updateApplication = useCallback((id, status) => {
-    const next = applications.map((application) => application.id === id ? { ...application, status, updatedAt: new Date().toISOString() } : application);
+    const updatedAt = new Date().toISOString();
+    const next = applications.map((application) => application.id === id
+      ? { ...application, status, updatedAt, note: applicationNoteForStatus(status) }
+      : application);
     persist('cc-applications', setApplications, next);
   }, [applications, persist]);
 
