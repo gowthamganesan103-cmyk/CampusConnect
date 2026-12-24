@@ -52,6 +52,23 @@ describe('student opportunity listings', () => {
     expect(screen.getByText('Visual Design Intern')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Remove Product Designer from saved' }));
     expect(screen.queryByText('Product Designer')).not.toBeInTheDocument();
-    expect(JSON.parse(window.localStorage.getItem('cc-saved'))).toEqual(['intern-2']);
+    expect(JSON.parse(window.localStorage.getItem('cc-saved-by-user'))['alex.morgan@campus.edu']).toEqual(['intern-2']);
+  });
+
+  it('keeps saved opportunities private to each student account', () => {
+    window.localStorage.setItem('cc-user', JSON.stringify({ email: 'jamie@school.edu', role: 'student' }));
+    window.localStorage.setItem('cc-saved', JSON.stringify(['job-1']));
+    renderStudentRoute('/app/saved');
+    expect(screen.queryByText('Product Designer')).not.toBeInTheDocument();
+    expect(screen.getByText('Your saved list is ready')).toBeInTheDocument();
+  });
+
+  it('persists new bookmarks under the signed-in student account', () => {
+    window.localStorage.setItem('cc-user', JSON.stringify({ email: 'jamie@school.edu', role: 'student' }));
+    renderStudentRoute('/app/jobs');
+    fireEvent.click(screen.getByRole('button', { name: 'Save Product Designer' }));
+    const savedByUser = JSON.parse(window.localStorage.getItem('cc-saved-by-user'));
+    expect(savedByUser['jamie@school.edu']).toEqual(['job-1']);
+    expect(savedByUser['alex.morgan@campus.edu']).toEqual(['job-1', 'intern-2']);
   });
 });
