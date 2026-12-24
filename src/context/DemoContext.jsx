@@ -89,20 +89,37 @@ export function DemoProvider({ children }) {
   const apply = useCallback((item, type) => {
     const existing = applications.find((application) => application.jobId === item.id);
     if (existing) return { applied: false, application: existing };
+    const applicationId = `app-${Date.now()}`;
+    const appliedAt = new Date().toISOString();
     const nextApplication = {
-      id: `app-${Date.now()}`,
+      id: applicationId,
       jobId: item.id,
       title: item.title,
       company: item.company,
       type,
       status: 'Applied',
-      appliedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      appliedAt,
+      updatedAt: appliedAt,
       note: 'Application submitted successfully.',
     };
     persist('cc-applications', setApplications, [nextApplication, ...applications]);
+    const nextApplicant = {
+      id: `candidate-${applicationId}`,
+      applicationId,
+      jobId: item.id,
+      name: profile.name || user?.name || 'CampusConnect student',
+      email: profile.email || user?.email || '',
+      school: profile.school || '',
+      major: profile.major || '',
+      year: profile.graduation || '',
+      skills: profile.skills || [],
+      role: 'student',
+      status: 'Applied',
+      appliedTo: item.title,
+    };
+    persist('cc-applicants', setApplicants, [nextApplicant, ...applicants]);
     return { applied: true, application: nextApplication };
-  }, [applications, persist]);
+  }, [applications, applicants, persist, profile, user]);
 
   const savePosting = useCallback((item, type) => {
     const key = type === 'Internship' ? 'cc-internships' : 'cc-jobs';
@@ -121,17 +138,27 @@ export function DemoProvider({ children }) {
   }, [internships, jobs, persist]);
 
   const updateApplication = useCallback((id, status) => {
-    const next = applications.map((application) => application.id === id ? { ...application, status, updatedAt: new Date().toISOString() } : application);
+    const updatedAt = new Date().toISOString();
+    const next = applications.map((application) => application.id === id ? { ...application, status, updatedAt } : application);
     persist('cc-applications', setApplications, next);
-  }, [applications, persist]);
+    const nextApplicants = applicants.map((person) => person.applicationId === id ? { ...person, status } : person);
+    if (nextApplicants.some((person, index) => person !== applicants[index])) {
+      persist('cc-applicants', setApplicants, nextApplicants);
+    }
+  }, [applications, applicants, persist]);
 
   const updateDirectoryStatus = useCallback((id, status) => {
     persist('cc-directory', setDirectory, directory.map((person) => person.id === id ? { ...person, status } : person));
   }, [directory, persist]);
 
   const updateApplicantStatus = useCallback((id, status) => {
+    const updatedAt = new Date().toISOString();
+    const applicant = applicants.find((person) => person.id === id);
     persist('cc-applicants', setApplicants, applicants.map((person) => person.id === id ? { ...person, status } : person));
-  }, [applicants, persist]);
+    if (applicant?.applicationId) {
+      persist('cc-applications', setApplications, applications.map((application) => application.id === applicant.applicationId ? { ...application, status, updatedAt } : application));
+    }
+  }, [applicants, applications, persist]);
 
   const markNotificationsRead = useCallback(() => {
     persist('cc-notifications', setNotifications, notifications.map((note) => ({ ...note, unread: false })));
