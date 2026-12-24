@@ -10,7 +10,7 @@ import {
 import { useDemo } from '../context/DemoContext';
 import { useToast } from '../context/ToastContext';
 import { Avatar, Button, EmptyState, Modal, PageHeader, SectionTitle, StatusBadge } from '../components/UI';
-import { formatDate, initials } from '../utils/storage';
+import { formatDate, initials, parseDate } from '../utils/storage';
 
 const chartData = [
   { week: 'Jan 6', applications: 1 }, { week: 'Jan 13', applications: 3 },
@@ -58,7 +58,7 @@ export function StudentDashboard() {
         <section className="card card-pad">
           <SectionTitle title="Coming up" subtitle="Stay ready for your next conversation" />
           {upcoming.length ? upcoming.map((item) => {
-            const interviewDate = new Date(item.interviewAt || item.appliedAt);
+            const interviewDate = parseDate(item.interviewAt || item.appliedAt);
             return <div className="upcoming-row" key={item.id}><span className="upcoming-date"><strong>{interviewDate.getDate()}</strong><small>{interviewDate.toLocaleString('en-US', { month: 'short' })}</small></span><span><strong>{item.title}</strong><small>{item.company} · Interview</small></span><CalendarDays size={15} /></div>;
           }) : <div className="empty-compact"><CalendarDays size={22} /><span>No interviews on your calendar yet.</span></div>}
           <div className="upcoming-tip"><Sparkles size={14} /><span>New opportunities are added every week. Keep exploring!</span></div>
