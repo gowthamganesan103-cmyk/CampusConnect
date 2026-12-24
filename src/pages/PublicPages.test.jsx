@@ -81,6 +81,19 @@ describe('public pages', () => {
     expect(screen.getByText('Please fill in each field before sending.')).toBeInTheDocument();
   });
 
+  it('rejects contact submissions containing only whitespace', () => {
+    renderPublic(<ContactPage />);
+    fireEvent.change(screen.getByLabelText('Your name'), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'jamie@example.com' } });
+    fireEvent.change(screen.getByLabelText('Your message'), { target: { value: ' \n  ' } });
+
+    fireEvent.submit(document.querySelector('.contact-form'));
+
+    expect(screen.getByText('Please fill in each field before sending.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Your name')).toHaveValue('   ');
+    expect(screen.queryByText(/thanks for reaching out/i)).not.toBeInTheDocument();
+  });
+
   it('submits the contact form and displays a success message', () => {
     renderPublic(<ContactPage />);
 

@@ -73,7 +73,7 @@ export function ContactPage() {
   const submit = (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    if (!data.get('name') || !data.get('email') || !data.get('message')) {
+    if (!String(data.get('name') || '').trim() || !String(data.get('email') || '').trim() || !String(data.get('message') || '').trim()) {
       toast('Please fill in each field before sending.', 'error');
       return;
     }
