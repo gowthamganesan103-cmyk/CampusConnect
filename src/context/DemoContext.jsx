@@ -16,6 +16,17 @@ const emptyProfile = {
   resumeName: '',
 };
 
+function applicationNoteForStatus(status) {
+  const notes = {
+    Applied: 'Application submitted successfully.',
+    'In review': 'Your application is being reviewed by the hiring team.',
+    Interview: 'The hiring team would like to invite you to an interview.',
+    Shortlisted: 'The team would like to learn more about your application.',
+    Rejected: 'The team decided to move forward with other candidates.',
+  };
+  return notes[status] || `Your application status changed to ${status}.`;
+}
+
 function getInitial(key, fallback) {
   return readStorage(key, fallback);
 }
@@ -37,7 +48,8 @@ export function DemoProvider({ children }) {
   const [profile, setProfile] = useState(() => getInitial('cc-profile', emptyProfile));
   const [jobs, setJobs] = useState(() => getInitial('cc-jobs', seedJobs));
   const [internships, setInternships] = useState(() => getInitial('cc-internships', seedInternships));
-  const [applications, setApplications] = useState(() => getInitial('cc-applications', seedApplications));
+  const [applications, setApplications] = useState(() => getInitial('cc-applications', seedApplications)
+    .map((application) => ({ ...application, studentEmail: application.studentEmail || emptyProfile.email })));
   const [savedByUser, setSavedByUser] = useState(getInitialSavedByUser);
   const [directory, setDirectory] = useState(() => getInitial('cc-directory', seedDirectory));
   const [applicants, setApplicants] = useState(() => getInitial('cc-applicants', seedApplicants));
@@ -101,22 +113,42 @@ export function DemoProvider({ children }) {
   }, [persist, savedByUser, user]);
 
   const apply = useCallback((item, type) => {
-    const existing = applications.find((application) => application.jobId === item.id);
+    const studentEmail = (user?.email || profile.email).trim().toLowerCase();
+    const existing = applications.find((application) => application.jobId === item.id
+      && application.studentEmail?.toLowerCase() === studentEmail);
     if (existing) return { applied: false, application: existing };
+    const applicationId = `app-${Date.now()}`;
+    const appliedAt = new Date().toISOString();
     const nextApplication = {
-      id: `app-${Date.now()}`,
+      id: applicationId,
       jobId: item.id,
+      studentEmail,
       title: item.title,
       company: item.company,
       type,
       status: 'Applied',
-      appliedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      appliedAt,
+      updatedAt: appliedAt,
       note: 'Application submitted successfully.',
     };
     persist('cc-applications', setApplications, [nextApplication, ...applications]);
+    const nextApplicant = {
+      id: `candidate-${applicationId}`,
+      applicationId,
+      jobId: item.id,
+      name: profile.name || user?.name || 'CampusConnect student',
+      email: profile.email || user?.email || '',
+      school: profile.school || '',
+      major: profile.major || '',
+      year: profile.graduation || '',
+      skills: profile.skills || [],
+      role: 'student',
+      status: 'Applied',
+      appliedTo: item.title,
+    };
+    persist('cc-applicants', setApplicants, [nextApplicant, ...applicants]);
     return { applied: true, application: nextApplication };
-  }, [applications, persist]);
+  }, [applications, applicants, persist, profile, user]);
 
   const savePosting = useCallback((item, type) => {
     const key = type === 'Internship' ? 'cc-internships' : 'cc-jobs';
@@ -135,17 +167,29 @@ export function DemoProvider({ children }) {
   }, [internships, jobs, persist]);
 
   const updateApplication = useCallback((id, status) => {
-    const next = applications.map((application) => application.id === id ? { ...application, status, updatedAt: new Date().toISOString() } : application);
+    const updatedAt = new Date().toISOString();
+    const next = applications.map((application) => application.id === id
+      ? { ...application, status, updatedAt, note: applicationNoteForStatus(status) }
+      : application);
     persist('cc-applications', setApplications, next);
-  }, [applications, persist]);
+    const nextApplicants = applicants.map((person) => person.applicationId === id ? { ...person, status } : person);
+    if (nextApplicants.some((person, index) => person !== applicants[index])) {
+      persist('cc-applicants', setApplicants, nextApplicants);
+    }
+  }, [applications, applicants, persist]);
 
   const updateDirectoryStatus = useCallback((id, status) => {
     persist('cc-directory', setDirectory, directory.map((person) => person.id === id ? { ...person, status } : person));
   }, [directory, persist]);
 
   const updateApplicantStatus = useCallback((id, status) => {
+    const updatedAt = new Date().toISOString();
+    const applicant = applicants.find((person) => person.id === id);
     persist('cc-applicants', setApplicants, applicants.map((person) => person.id === id ? { ...person, status } : person));
-  }, [applicants, persist]);
+    if (applicant?.applicationId) {
+      persist('cc-applications', setApplications, applications.map((application) => application.id === applicant.applicationId ? { ...application, status, updatedAt } : application));
+    }
+  }, [applicants, applications, persist]);
 
   const markNotificationsRead = useCallback(() => {
     persist('cc-notifications', setNotifications, notifications.map((note) => ({ ...note, unread: false })));
@@ -154,11 +198,15 @@ export function DemoProvider({ children }) {
   const activeEmail = user?.email?.trim().toLowerCase() || emptyProfile.email;
   const savedIds = savedByUser[activeEmail] || [];
 
+  const visibleApplications = user?.role === 'student'
+    ? applications.filter((application) => application.studentEmail?.toLowerCase() === user.email.toLowerCase())
+    : applications;
+
   const value = useMemo(() => ({
-    user, profile, jobs, internships, applications, savedIds, directory, applicants, notifications,
+    user, profile, jobs, internships, applications: visibleApplications, savedIds, directory, applicants, notifications,
     login, register, logout, updateProfile, toggleSaved, apply, savePosting,
     deletePosting, updateApplication, updateDirectoryStatus, updateApplicantStatus, markNotificationsRead,
-  }), [user, profile, jobs, internships, applications, savedIds, directory, applicants, notifications, login, register, logout, updateProfile, toggleSaved, apply, savePosting, deletePosting, updateApplication, updateDirectoryStatus, updateApplicantStatus, markNotificationsRead]);
+  }), [user, profile, jobs, internships, applications, visibleApplications, savedIds, directory, applicants, notifications, login, register, logout, updateProfile, toggleSaved, apply, savePosting, deletePosting, updateApplication, updateDirectoryStatus, updateApplicantStatus, markNotificationsRead]);
 
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;
 }

@@ -1,9 +1,22 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
+import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DemoProvider } from '../context/DemoContext';
 import { ToastProvider } from '../context/ToastContext';
-import { OpportunityListPage, SavedOpportunitiesPage } from './StudentPages';
+import { ApplicationsPage, OpportunityListPage, SavedOpportunitiesPage } from './StudentPages';
+
+function SearchContextLayout() {
+  const [search, setSearch] = useState('No matching opportunity');
+  const location = useLocation();
+  return (
+    <>
+      <input aria-label="Topbar search" value={search} onChange={(event) => setSearch(event.target.value)} />
+      <span data-testid="url-search">{location.search}</span>
+      <Outlet context={{ search, setSearch }} />
+    </>
+  );
+}
 
 function renderStudentRoute(path = '/app/jobs') {
   return render(
@@ -13,6 +26,23 @@ function renderStudentRoute(path = '/app/jobs') {
           <Routes>
             <Route path="/app/jobs" element={<OpportunityListPage type="Job" />} />
             <Route path="/app/saved" element={<SavedOpportunitiesPage />} />
+            <Route path="/app/applications" element={<ApplicationsPage />} />
+          </Routes>
+        </DemoProvider>
+      </ToastProvider>
+    </MemoryRouter>,
+  );
+}
+
+function renderStudentRouteWithSearchSources() {
+  return render(
+    <MemoryRouter initialEntries={['/app/jobs?q=No%20matching%20opportunity']}>
+      <ToastProvider>
+        <DemoProvider>
+          <Routes>
+            <Route path="/app" element={<SearchContextLayout />}>
+              <Route path="jobs" element={<OpportunityListPage type="Job" />} />
+            </Route>
           </Routes>
         </DemoProvider>
       </ToastProvider>
@@ -35,6 +65,39 @@ describe('student opportunity listings', () => {
     expect(stored.some((application) => application.jobId === 'job-3' && application.status === 'Applied')).toBe(true);
   });
 
+  it('only shows application history for the signed-in student', () => {
+    window.localStorage.setItem('cc-user', JSON.stringify({
+      name: 'Jamie Student',
+      email: 'jamie@school.edu',
+      role: 'student',
+    }));
+
+    renderStudentRoute('/app/applications');
+
+    expect(screen.getByText('Nothing in this view yet')).toBeInTheDocument();
+    expect(screen.queryByText('Frontend Engineer')).not.toBeInTheDocument();
+  });
+
+  it('allows another student to apply to a role already applied to by the demo student', () => {
+    window.localStorage.setItem('cc-user', JSON.stringify({
+      name: 'Jamie Student',
+      email: 'jamie@school.edu',
+      role: 'student',
+    }));
+
+    renderStudentRoute();
+
+    const frontendRole = screen.getByRole('heading', { name: 'Frontend Engineer' }).closest('article');
+    const applyButton = within(frontendRole).getByRole('button', { name: 'Apply now' });
+    expect(applyButton).toBeEnabled();
+    fireEvent.click(applyButton);
+
+    const applications = JSON.parse(window.localStorage.getItem('cc-applications'));
+    const frontendApplications = applications.filter((application) => application.jobId === 'job-2');
+    expect(frontendApplications).toHaveLength(2);
+    expect(frontendApplications.find((application) => application.studentEmail === 'jamie@school.edu')).toBeDefined();
+  });
+
   it('searches and paginates results', () => {
     renderStudentRoute();
     fireEvent.change(screen.getByLabelText('Search opportunities'), { target: { value: 'Vercel' } });
@@ -43,6 +106,28 @@ describe('student opportunity listings', () => {
     fireEvent.change(screen.getByLabelText('Search opportunities'), { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
     expect(screen.getByText('UX Researcher')).toBeInTheDocument();
+  });
+
+  it('clears local, topbar, and URL search when clearing filters', () => {
+    renderStudentRouteWithSearchSources();
+    expect(screen.getByText('No opportunities found')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+
+    expect(screen.getByText('Product Designer')).toBeInTheDocument();
+    expect(screen.getByLabelText('Topbar search')).toHaveValue('');
+    expect(screen.getByTestId('url-search')).toBeEmptyDOMElement();
+  });
+
+  it('returns to the first page when filters narrow the results', () => {
+    renderStudentRoute();
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
+    expect(screen.getByText('UX Researcher')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Filter by category'), { target: { value: 'Marketing' } });
+
+    expect(screen.getByText('Growth Marketing Associate')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Page 2' })).not.toBeInTheDocument();
   });
 
   it('lists bookmarks and persists removals', () => {
