@@ -126,6 +126,17 @@ describe('recruiter applicant management', () => {
     ).toBe('Shortlisted');
   });
 
+  it('moves an applicant to interview and persists the status', () => {
+    renderApplicantsPage();
+
+    const row = screen.getByText('Jordan Lee').closest('tr');
+    fireEvent.click(within(row).getByRole('button', { name: 'View profile' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move to interview' }));
+
+    const stored = JSON.parse(window.localStorage.getItem('cc-applicants'));
+    expect(stored.find((person) => person.id === 'student-1').status).toBe('Interview');
+  });
+
   it('rejects an applicant and persists the status', () => {
     renderApplicantsPage();
 
