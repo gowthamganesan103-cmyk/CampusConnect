@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useOutletContext, useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowDownWideNarrow, ArrowLeft, ArrowRight, Bookmark, BriefcaseBusiness, CalendarDays, Check,
@@ -112,6 +112,14 @@ export function OpportunityListPage({ type = 'Job' }) {
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
 
+  useEffect(() => {
+    setPage(1);
+  }, [effectiveSearch, category, location, sort]);
+
+  useEffect(() => {
+    setPage((currentPage) => Math.min(currentPage, pageCount));
+  }, [pageCount]);
+
   const doApply = (item) => {
     const result = apply(item, type);
     toast(result.applied ? `Application submitted to ${item.company}.` : `You already applied to ${item.company}.`, result.applied ? 'success' : 'info');
@@ -156,7 +164,7 @@ export function OpportunityDetailPage({ type = 'Job' }) {
     <button className="text-link back-link" onClick={() => navigate(-1)}><ArrowLeft size={14} /> Back to {isInternship ? 'internships' : 'jobs'}</button>
     <div className="detail-layout" style={{ marginTop: 18 }}>
       <section className="card detail-content">
-        <div className="job-header"><span className={`company-logo ${item.color}`}>{item.logo}</span><div className="job-header-main"><span className="eyebrow">{item.category}</span><h2 className="detail-title">{item.title}</h2><span className="job-company">{item.company}</span></div><button className={`icon-button${saved ? ' saved' : ''}`} aria-label={saved ? 'Remove from saved' : 'Save opportunity'} onClick={() => toast(toggleSaved(id) ? 'Opportunity saved.' : 'Opportunity removed from saved.') }><Bookmark size={17} fill={saved ? 'currentColor' : 'none'} /></button></div>
+        <div className="job-header"><span className={`company-logo ${item.color}`}>{item.logo}</span><div className="job-header-main"><span className="eyebrow">{item.category}</span><h2 className="detail-title">{item.title}</h2><span className="job-company">{item.company}</span></div><button className={`icon-button${saved ? ' saved' : ''}`} aria-label={saved ? 'Remove from saved' : 'Save opportunity'} onClick={() => toast(toggleSaved(id) ? 'Opportunity saved.' : 'Opportunity removed from saved.')}><Bookmark size={17} fill={saved ? 'currentColor' : 'none'} /></button></div>
         <div className="job-meta"><span><MapPin size={14} />{item.location}</span><span><BriefcaseBusiness size={14} />{item.type}</span><span><Clock3 size={14} />Posted {item.posted}</span></div>
         <h2>About the opportunity</h2><p>{item.description} You’ll collaborate with a thoughtful team, learn from people who care about their craft, and make a real contribution from day one.</p>
         <h2>What you’ll bring</h2><p>We’re looking for curious, kind, and motivated people who enjoy learning by doing. You don’t need to check every box—bring your perspective and a willingness to grow.</p>
