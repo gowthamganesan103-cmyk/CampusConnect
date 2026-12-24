@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DemoProvider } from '../context/DemoContext';
 import { ToastProvider } from '../context/ToastContext';
-import { OpportunityListPage, SavedOpportunitiesPage } from './StudentPages';
+import { OpportunityDetailPage, OpportunityListPage, SavedOpportunitiesPage } from './StudentPages';
 
 function renderStudentRoute(path = '/app/jobs') {
   return render(
@@ -12,6 +12,7 @@ function renderStudentRoute(path = '/app/jobs') {
         <DemoProvider>
           <Routes>
             <Route path="/app/jobs" element={<OpportunityListPage type="Job" />} />
+            <Route path="/app/jobs/:id" element={<OpportunityDetailPage type="Job" />} />
             <Route path="/app/saved" element={<SavedOpportunitiesPage />} />
           </Routes>
         </DemoProvider>
@@ -50,8 +51,21 @@ describe('student opportunity listings', () => {
     renderStudentRoute('/app/saved');
     expect(screen.getByText('Product Designer')).toBeInTheDocument();
     expect(screen.getByText('Visual Design Intern')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Product Designer from saved' }));
+    const removeButton = screen.getByRole('button', { name: 'Remove Product Designer from saved' });
+    expect(removeButton).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(removeButton);
     expect(screen.queryByText('Product Designer')).not.toBeInTheDocument();
     expect(JSON.parse(window.localStorage.getItem('cc-saved'))).toEqual(['intern-2']);
+  });
+
+  it('exposes bookmark toggle state on opportunity details', () => {
+    window.localStorage.setItem('cc-saved', JSON.stringify([]));
+    renderStudentRoute('/app/jobs/job-1');
+    const saveButton = screen.getByRole('button', { name: 'Save opportunity' });
+    expect(saveButton).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(saveButton);
+    const savedButtons = screen.getAllByRole('button', { name: 'Remove from saved' });
+    expect(savedButtons).toHaveLength(2);
+    savedButtons.forEach((button) => expect(button).toHaveAttribute('aria-pressed', 'true'));
   });
 });
