@@ -55,13 +55,30 @@ describe('student workflow pages', () => {
   it('updates profile and persists skills', () => {
     renderStudentPage(ProfilePage);
     fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
-    fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Alex Updated' } });
+    fireEvent.change(screen.getByLabelText('Full name'), { target: { value: ' Alex Updated ' } });
     fireEvent.change(screen.getByLabelText('Skills'), { target: { value: 'Java, SQL, React' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(screen.getByRole('heading', { name: 'Alex Updated' })).toBeInTheDocument();
     const profile = JSON.parse(window.localStorage.getItem('cc-profile'));
     expect(profile.skills).toEqual(['Java', 'SQL', 'React']);
     expect(profile.name).toBe('Alex Updated');
+  });
+
+  it('rejects whitespace-only profile names and focuses the invalid field', () => {
+    renderStudentPage(ProfilePage);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
+    const nameField = screen.getByLabelText('Full name');
+    fireEvent.change(nameField, { target: { value: '   ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Please enter your full name.');
+    expect(nameField).toHaveFocus();
+    expect(window.localStorage.getItem('cc-profile')).toBeNull();
+
+    fireEvent.change(nameField, { target: { value: ' Jamie Parker ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(screen.getByRole('heading', { name: 'Jamie Parker' })).toBeInTheDocument();
+    expect(JSON.parse(window.localStorage.getItem('cc-profile')).name).toBe('Jamie Parker');
   });
 
   it('rejects unsupported resume file types', () => {

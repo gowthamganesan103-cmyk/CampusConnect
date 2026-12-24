@@ -202,14 +202,25 @@ export function ProfilePage() {
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [resumeName, setResumeName] = useState(profile.resumeName || '');
+  const [validationError, setValidationError] = useState('');
   const fileRef = useRef(null);
   const completion = completionFor(profile);
+  const openEditor = () => {
+    setValidationError('');
+    setEditing(true);
+  };
   const save = (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const next = Object.fromEntries(data.entries());
+    const next = Object.fromEntries([...data.entries()].map(([key, value]) => [key, String(value).trim()]));
+    if (next.name.length < 2) {
+      setValidationError('Please enter your full name.');
+      document.getElementById('profile-name')?.focus();
+      return;
+    }
     next.skills = String(next.skills || '').split(',').map((skill) => skill.trim()).filter(Boolean);
     next.resumeName = resumeName;
+    setValidationError('');
     updateProfile(next);
     setEditing(false);
     toast('Your profile has been updated.');
@@ -232,18 +243,19 @@ export function ProfilePage() {
     toast('Resume added to your demo profile.');
   };
   return <div className="page-content">
-    <PageHeader eyebrow="Show them what makes you, you" title="Your profile." description="A thoughtful profile helps the right opportunities find you." action={<Button onClick={() => setEditing(true)}>Edit profile</Button>} />
+    <PageHeader eyebrow="Show them what makes you, you" title="Your profile." description="A thoughtful profile helps the right opportunities find you." action={<Button onClick={openEditor}>Edit profile</Button>} />
     <div className="profile-layout">
-      <aside className="card profile-summary"><Avatar name={profile.name} /><h3>{profile.name}</h3><p>{profile.major} · Class of {profile.graduation}</p><span className="profile-school"><span><Users size={13} /></span> {profile.school}</span><div className="profile-meter"><div><strong>Profile strength</strong><strong>{completion}%</strong></div><div className="meter-track"><div className="meter-fill" style={{ width: `${completion}%` }} /></div><p className="muted small">A complete profile can help you stand out.</p></div><Button variant="secondary" className="button-full" onClick={() => setEditing(true)}>Edit details</Button></aside>
+      <aside className="card profile-summary"><Avatar name={profile.name} /><h3>{profile.name}</h3><p>{profile.major} · Class of {profile.graduation}</p><span className="profile-school"><span><Users size={13} /></span> {profile.school}</span><div className="profile-meter"><div><strong>Profile strength</strong><strong>{completion}%</strong></div><div className="meter-track"><div className="meter-fill" style={{ width: `${completion}%` }} /></div><p className="muted small">A complete profile can help you stand out.</p></div><Button variant="secondary" className="button-full" onClick={openEditor}>Edit details</Button></aside>
       <div>
-        <section className="card profile-section"><div className="section-title"><h3>About me</h3><button className="text-link" onClick={() => setEditing(true)}>Edit</button></div><p className="profile-bio">{profile.bio || 'Add a short introduction to help recruiters get to know you.'}</p><div className="profile-info-grid"><div><span>Email</span><strong>{profile.email}</strong></div><div><span>School</span><strong>{profile.school}</strong></div><div><span>Field of study</span><strong>{profile.major}</strong></div><div><span>Graduation year</span><strong>{profile.graduation}</strong></div></div></section>
-        <section className="card profile-section"><div className="section-title"><h3>Skills</h3><button className="text-link" onClick={() => setEditing(true)}>Edit</button></div><div className="skill-list">{profile.skills?.length ? profile.skills.map((skill) => <span className="skill-chip profile-skill" key={skill}>{skill}</span>) : <span className="muted small">Add skills to show what you bring.</span>}</div></section>
-        <section className="card profile-section"><div className="section-title"><h3>Projects & certifications</h3><button className="text-link" onClick={() => setEditing(true)}>Edit</button></div><div className="profile-info-grid"><div><span>Projects</span><strong>{profile.projects || 'Add a project'}</strong></div><div><span>Certifications</span><strong>{profile.certifications || 'Add a certification'}</strong></div></div></section>
+        <section className="card profile-section"><div className="section-title"><h3>About me</h3><button className="text-link" onClick={openEditor}>Edit</button></div><p className="profile-bio">{profile.bio || 'Add a short introduction to help recruiters get to know you.'}</p><div className="profile-info-grid"><div><span>Email</span><strong>{profile.email}</strong></div><div><span>School</span><strong>{profile.school}</strong></div><div><span>Field of study</span><strong>{profile.major}</strong></div><div><span>Graduation year</span><strong>{profile.graduation}</strong></div></div></section>
+        <section className="card profile-section"><div className="section-title"><h3>Skills</h3><button className="text-link" onClick={openEditor}>Edit</button></div><div className="skill-list">{profile.skills?.length ? profile.skills.map((skill) => <span className="skill-chip profile-skill" key={skill}>{skill}</span>) : <span className="muted small">Add skills to show what you bring.</span>}</div></section>
+        <section className="card profile-section"><div className="section-title"><h3>Projects & certifications</h3><button className="text-link" onClick={openEditor}>Edit</button></div><div className="profile-info-grid"><div><span>Projects</span><strong>{profile.projects || 'Add a project'}</strong></div><div><span>Certifications</span><strong>{profile.certifications || 'Add a certification'}</strong></div></div></section>
         <section className="card profile-section"><h3>Resume</h3><input ref={fileRef} type="file" accept=".pdf,.doc,.docx" className="visually-hidden" onChange={pickResume} aria-label="Upload resume" /><div className="resume-box"><span className="activity-icon"><FileText size={17} /></span><div className="resume-copy"><strong>{resumeName || 'Add your resume'}</strong><small>{resumeName ? 'Saved in this browser demo only.' : 'PDF or Word · up to 5 MB'}</small></div><Button variant="secondary" size="small" onClick={() => fileRef.current?.click()}><Upload size={13} /> {resumeName ? 'Replace' : 'Upload'}</Button></div><p className="demo-hint">Your resume is not uploaded to a server. Only its filename is saved in this browser.</p></section>
       </div>
     </div>
     {editing && <Modal title="Edit your profile" description="A few details can make a big difference." onClose={() => setEditing(false)} width="620px"><form id="profile-form" onSubmit={save}>
-      <div className="form-grid"><div className="form-group"><label className="form-label" htmlFor="profile-name">Full name</label><input id="profile-name" className="field" name="name" defaultValue={profile.name} required /></div><div className="form-group"><label className="form-label" htmlFor="profile-email">Email</label><input id="profile-email" className="field" name="email" type="email" defaultValue={profile.email} required /></div></div>
+      <div className="form-grid"><div className="form-group"><label className="form-label" htmlFor="profile-name">Full name</label><input id="profile-name" className="field" name="name" defaultValue={profile.name} required aria-invalid={Boolean(validationError)} aria-describedby={validationError ? 'profile-name-error' : undefined} /></div><div className="form-group"><label className="form-label" htmlFor="profile-email">Email</label><input className="field" id="profile-email" name="email" type="email" defaultValue={profile.email} required /></div></div>
+      {validationError && <p className="field-error" id="profile-name-error" role="alert">{validationError}</p>}
       <div className="form-grid"><div className="form-group"><label className="form-label" htmlFor="profile-school">School</label><input id="profile-school" className="field" name="school" defaultValue={profile.school} /></div><div className="form-group"><label className="form-label" htmlFor="profile-major">Field of study</label><input id="profile-major" className="field" name="major" defaultValue={profile.major} /></div></div>
       <div className="form-grid"><div className="form-group"><label className="form-label" htmlFor="profile-grad">Graduation year</label><input id="profile-grad" className="field" name="graduation" defaultValue={profile.graduation} /></div><div className="form-group"><label className="form-label" htmlFor="profile-skills">Skills</label><input id="profile-skills" className="field" name="skills" defaultValue={profile.skills?.join(', ')} placeholder="React, Research, Figma" /></div></div>
       <div className="form-group"><label className="form-label" htmlFor="profile-bio">Short introduction</label><textarea id="profile-bio" className="field" name="bio" defaultValue={profile.bio} maxLength={400} /></div>
