@@ -92,6 +92,22 @@ describe('recruiter applicant management', () => {
     ]);
   });
 
+  it('sorts applicants newest first by application date', () => {
+    renderApplicantsPage();
+
+    const rows = screen.getAllByRole('row').slice(1);
+    const names = rows.map((row) =>
+      within(row).getByText(/Jordan Lee|Avery Chen|Sam Rivera|Taylor Morgan/).textContent,
+    );
+
+    expect(names).toEqual([
+      'Avery Chen',
+      'Jordan Lee',
+      'Taylor Morgan',
+      'Sam Rivera',
+    ]);
+  });
+
   it('displays an applicant profile', () => {
     renderApplicantsPage();
 
@@ -124,6 +140,17 @@ describe('recruiter applicant management', () => {
     expect(
       stored.find((person) => person.id === 'student-1').status,
     ).toBe('Shortlisted');
+  });
+
+  it('moves an applicant to interview and persists the status', () => {
+    renderApplicantsPage();
+
+    const row = screen.getByText('Jordan Lee').closest('tr');
+    fireEvent.click(within(row).getByRole('button', { name: 'View profile' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move to interview' }));
+
+    const stored = JSON.parse(window.localStorage.getItem('cc-applicants'));
+    expect(stored.find((person) => person.id === 'student-1').status).toBe('Interview');
   });
 
   it('rejects an applicant and persists the status', () => {

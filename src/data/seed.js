@@ -23,10 +23,10 @@ export const seedApplications = [
 ];
 
 export const seedApplicants = [
-  { id: 'student-1', name: 'Jordan Lee', email: 'jordan.lee@campus.edu', school: 'Northwestern University', major: 'Computer Science', year: '2026', skills: ['React', 'TypeScript', 'Figma'], role: 'student', status: 'Applied', appliedTo: 'Frontend Engineer' },
-  { id: 'student-2', name: 'Avery Chen', email: 'avery.chen@campus.edu', school: 'University of Michigan', major: 'Human-Computer Interaction', year: '2025', skills: ['Figma', 'Research', 'Prototyping'], role: 'student', status: 'Shortlisted', appliedTo: 'Product Designer' },
-  { id: 'student-3', name: 'Sam Rivera', email: 'sam.rivera@campus.edu', school: 'UCLA', major: 'Statistics', year: '2026', skills: ['Python', 'SQL', 'Tableau'], role: 'student', status: 'Applied', appliedTo: 'Data Analyst' },
-  { id: 'student-4', name: 'Taylor Morgan', email: 'taylor.morgan@campus.edu', school: 'NYU', major: 'Marketing', year: '2025', skills: ['Content', 'Analytics', 'Research'], role: 'student', status: 'Rejected', appliedTo: 'Growth Marketing Associate' },
+  { id: 'student-1', name: 'Jordan Lee', email: 'jordan.lee@campus.edu', school: 'Northwestern University', major: 'Computer Science', year: '2026', skills: ['React', 'TypeScript', 'Figma'], role: 'student', status: 'Applied', appliedTo: 'Frontend Engineer', appliedAt: '2026-12-18T10:00:00.000Z' },
+  { id: 'student-2', name: 'Avery Chen', email: 'avery.chen@campus.edu', school: 'University of Michigan', major: 'Human-Computer Interaction', year: '2025', skills: ['Figma', 'Research', 'Prototyping'], role: 'student', status: 'Shortlisted', appliedTo: 'Product Designer', appliedAt: '2026-12-22T10:00:00.000Z' },
+  { id: 'student-3', name: 'Sam Rivera', email: 'sam.rivera@campus.edu', school: 'UCLA', major: 'Statistics', year: '2026', skills: ['Python', 'SQL', 'Tableau'], role: 'student', status: 'Applied', appliedTo: 'Data Analyst', appliedAt: '2026-12-12T10:00:00.000Z' },
+  { id: 'student-4', name: 'Taylor Morgan', email: 'taylor.morgan@campus.edu', school: 'NYU', major: 'Marketing', year: '2025', skills: ['Content', 'Analytics', 'Research'], role: 'student', status: 'Rejected', appliedTo: 'Growth Marketing Associate', appliedAt: '2026-12-15T10:00:00.000Z' },
 ];
 
 export const seedDirectory = [
