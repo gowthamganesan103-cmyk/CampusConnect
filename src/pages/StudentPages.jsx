@@ -89,7 +89,7 @@ export function OpportunityListPage({ type = 'Job' }) {
   const [location, setLocation] = useState('All locations');
   const [sort, setSort] = useState('Recommended');
   const [page, setPage] = useState(1);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const outletContext = useOutletContext();
   const topSearch = outletContext?.search || '';
   const urlSearch = searchParams.get('q') || '';
@@ -111,6 +111,19 @@ export function OpportunityListPage({ type = 'Job' }) {
   }, [items, effectiveSearch, category, location, sort]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
+
+  const clearFilters = () => {
+    setQuery('');
+    setCategory('All categories');
+    setLocation('All locations');
+    setPage(1);
+    outletContext?.setSearch?.('');
+    if (searchParams.has('q')) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('q');
+      setSearchParams(nextParams, { replace: true });
+    }
+  };
 
   const doApply = (item) => {
     const result = apply(item, type);
@@ -135,7 +148,7 @@ export function OpportunityListPage({ type = 'Job' }) {
           <p className="job-description">{item.description}</p><div className="skill-list">{item.skills.map((skill) => <span className="skill-chip" key={skill}>{skill}</span>)}</div>
           <div className="job-footer"><span className="salary">{item.salary}</span><div className="job-buttons"><Link className="button button-secondary button-small" to={`/app/${isInternship ? 'internships' : 'jobs'}/${item.id}`}>Details</Link><Button size="small" variant={applied ? 'secondary' : 'primary'} disabled={applied} onClick={() => doApply(item)}>{applied ? <><Check size={12} /> Applied</> : 'Apply now'}</Button></div></div>
         </article>;
-      })}</div> : <div className="card"><EmptyState title="No opportunities found" description="Try adjusting your search or clearing one of the filters." action={<Button variant="secondary" size="small" onClick={() => { setQuery(''); setCategory('All categories'); setLocation('All locations'); }}>Clear filters</Button>} /></div>}
+      })}</div> : <div className="card"><EmptyState title="No opportunities found" description="Try adjusting your search or clearing one of the filters." action={<Button variant="secondary" size="small" onClick={clearFilters}>Clear filters</Button>} /></div>}
       {filtered.length > pageSize && <nav className="pagination" aria-label="Opportunity pages"><button className="page-number" aria-label="Previous page" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>‹</button>{Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => <button key={number} className={`page-number${number === page ? ' active' : ''}`} aria-label={`Page ${number}`} aria-current={number === page ? 'page' : undefined} onClick={() => setPage(number)}>{number}</button>)}<button className="page-number" aria-label="Next page" disabled={page === pageCount} onClick={() => setPage((value) => value + 1)}>›</button></nav>}
     </div>
   );

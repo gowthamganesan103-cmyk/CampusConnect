@@ -122,7 +122,7 @@ export default function DashboardLayout() {
           </div>
         </header>
         <div className="demo-banner">Demo workspace · Data is saved only in this browser and is not connected to a live hiring system.</div>
-        <Outlet context={{ search }} />
+        <Outlet context={{ search, setSearch }} />
       </main>
     </div>
   );
