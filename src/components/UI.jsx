@@ -1,5 +1,5 @@
 import { AlertTriangle, BriefcaseBusiness, CheckCircle2, FileSearch, X } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { initials } from '../utils/storage';
 
@@ -34,17 +34,56 @@ export function PageHeader({ eyebrow, title, description, action }) {
 }
 
 export function Modal({ title, description, children, onClose, footer, width }) {
+  const dialogRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+
   useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    const previousActiveElement = document.activeElement;
+    const dialog = dialogRef.current;
+    dialog?.focus();
+
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose?.();
+      if (event.key === 'Escape') {
+        onCloseRef.current?.();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !dialog) return;
+      const focusable = Array.from(dialog.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )).filter((element) => element.tabIndex >= 0);
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (previousActiveElement instanceof HTMLElement && previousActiveElement.isConnected) {
+        previousActiveElement.focus();
+      }
+    };
+  }, []);
 
   return (
     <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose?.()}>
-      <section className="modal" style={width ? { maxWidth: width } : undefined} role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <section ref={dialogRef} className="modal" style={width ? { maxWidth: width } : undefined} role="dialog" aria-modal="true" aria-labelledby="modal-title" tabIndex={-1}>
         <header className="modal-header">
           <div><h2 id="modal-title">{title}</h2>{description && <p>{description}</p>}</div>
           <button className="icon-button" onClick={onClose} aria-label="Close dialog"><X size={17} /></button>
