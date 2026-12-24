@@ -101,7 +101,7 @@ export default function DashboardLayout() {
             <div><h1>{pageName}</h1><div className="topbar-subtitle">A little progress adds up to a lot.</div></div>
           </div>
           <div className="topbar-actions">
-            <div className="topbar-search"><Search size={15} /><input className="field" placeholder="Search opportunities..." value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && search && navigate(`/app/jobs?q=${encodeURIComponent(search)}`)} aria-label="Search opportunities" /></div>
+            {user.role === 'student' && <div className="topbar-search"><Search size={15} /><input className="field" placeholder="Search opportunities..." value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && search && navigate(`/app/jobs?q=${encodeURIComponent(search)}`)} aria-label="Search opportunities" /></div>}
             <button className="icon-button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>{theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}</button>
             <div className="dropdown-wrap">
               <button className="icon-button notification-button" aria-label="Open notifications" onClick={() => { setNotificationsOpen((open) => !open); setProfileOpen(false); }}><Bell size={17} />{notifications.some((note) => note.unread) && <span className="notification-dot" />}</button>

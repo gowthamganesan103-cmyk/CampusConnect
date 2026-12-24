@@ -45,6 +45,17 @@ describe('student opportunity listings', () => {
     expect(screen.getByText('UX Researcher')).toBeInTheDocument();
   });
 
+  it('returns to the first page when filters narrow the results', () => {
+    renderStudentRoute();
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
+    expect(screen.getByText('UX Researcher')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Filter by category'), { target: { value: 'Marketing' } });
+
+    expect(screen.getByText('Growth Marketing Associate')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Page 2' })).not.toBeInTheDocument();
+  });
+
   it('lists bookmarks and persists removals', () => {
     window.localStorage.setItem('cc-saved', JSON.stringify(['job-1', 'intern-2']));
     renderStudentRoute('/app/saved');
