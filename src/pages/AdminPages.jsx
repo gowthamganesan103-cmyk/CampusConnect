@@ -6,7 +6,7 @@ import {
 } from 'recharts';
 import { useDemo } from '../context/DemoContext';
 import { useToast } from '../context/ToastContext';
-import { Avatar, Button, ConfirmDialog, EmptyState, PageHeader, SectionTitle, StatusBadge } from '../components/UI';
+import { Avatar, Button, ConfirmDialog, EmptyState, PageHeader, SectionTitle, StatusBadge, TabList } from '../components/UI';
 
 const adminTrend = [
   { month: 'Sep', students: 80, recruiters: 17 }, { month: 'Oct', students: 108, recruiters: 22 },
@@ -82,7 +82,7 @@ export function AdminManagementPage() {
   };
   return <div className="page-content">
     <PageHeader eyebrow="Keep things in good shape" title="People & listings." description="Review accounts, opportunities, and application activity." />
-    <div className="tabs management-tabs" role="tablist" aria-label="Management sections">{tabs.map((value) => <button key={value} role="tab" aria-selected={tab === value} className={`tab-button${tab === value ? ' active' : ''}`} onClick={() => { setTab(value); setQuery(''); }}>{value}</button>)}</div>
+    <TabList className="tabs management-tabs" label="Management sections" value={tab} options={tabs.map((value) => ({ value, label: value }))} onChange={(value) => { setTab(value); setQuery(''); }} />
     <div className="toolbar"><div className="search-field"><Search size={15} /><input className="field" placeholder={`Search ${tab.toLowerCase()}...`} value={query} onChange={(event) => setQuery(event.target.value)} aria-label={`Search ${tab}`} /></div><span className="role-badge">{tab === 'Students' || tab === 'Recruiters' ? filteredPeople.length : tab === 'Jobs' ? filteredPostings.length : tab === 'Internships' ? filteredPostings.length : filteredApplications.length} records</span></div>
     <section className="card"><div className="table-wrap">
       {['Students', 'Recruiters'].includes(tab) && (filteredPeople.length ? <table className="data-table"><thead><tr><th>Member</th><th>School / company</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody>{filteredPeople.map((person) => <tr key={person.id}><td><div className="table-person"><Avatar name={person.name} /><span><strong>{person.name}</strong><small>{person.email}</small></span></div></td><td>{person.school}</td><td><span className="role-badge">{person.role}</span></td><td><StatusBadge status={person.status} /></td><td><Button variant="secondary" size="small" onClick={() => togglePersonStatus(person)}>{person.status === 'Active' ? 'Set pending' : 'Approve'}</Button></td></tr>)}</tbody></table> : <EmptyState title={`No ${tab.toLowerCase()} found`} description="Try another search." />)}

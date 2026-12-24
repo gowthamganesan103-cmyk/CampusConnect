@@ -44,6 +44,18 @@ describe('student workflow pages', () => {
     expect(screen.getByRole('tab', { name: 'Interview' })).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('filters application statuses with keyboard tab navigation', () => {
+    renderStudentPage(ApplicationsPage);
+    const allTab = screen.getByRole('tab', { name: 'All (5)' });
+    fireEvent.keyDown(allTab, { key: 'ArrowRight' });
+
+    const appliedTab = screen.getByRole('tab', { name: 'Applied' });
+    expect(appliedTab).toHaveFocus();
+    expect(appliedTab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByText('Frontend Engineer')).not.toBeInTheDocument();
+    expect(screen.getByText('Product Designer')).toBeInTheDocument();
+  });
+
   it('opens application details', () => {
     renderStudentPage(ApplicationsPage);
     fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0]);

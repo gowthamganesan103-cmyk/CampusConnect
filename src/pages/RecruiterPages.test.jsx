@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DemoProvider } from '../context/DemoContext';
 import { ToastProvider } from '../context/ToastContext';
-import { ApplicantsPage } from './RecruiterPages';
+import { ApplicantsPage, PostingsPage } from './RecruiterPages';
 
 function renderApplicantsPage() {
   return render(
@@ -12,6 +12,18 @@ function renderApplicantsPage() {
       <ToastProvider>
         <DemoProvider>
           <ApplicantsPage />
+        </DemoProvider>
+      </ToastProvider>
+    </MemoryRouter>,
+  );
+}
+
+function renderPostingsPage() {
+  return render(
+    <MemoryRouter>
+      <ToastProvider>
+        <DemoProvider>
+          <PostingsPage />
         </DemoProvider>
       </ToastProvider>
     </MemoryRouter>,
@@ -29,6 +41,22 @@ describe('recruiter applicant management', () => {
     expect(screen.getByText('Avery Chen')).toBeInTheDocument();
     expect(screen.getByText('Sam Rivera')).toBeInTheDocument();
     expect(screen.getByText('Taylor Morgan')).toBeInTheDocument();
+  });
+
+  describe('recruiter posting navigation', () => {
+    beforeEach(() => window.localStorage.clear());
+    afterEach(cleanup);
+
+    it('switches posting tabs with arrow keys', () => {
+      renderPostingsPage();
+      const jobsTab = screen.getByRole('tab', { name: /Jobs/ });
+      fireEvent.keyDown(jobsTab, { key: 'ArrowRight' });
+
+      const internshipsTab = screen.getByRole('tab', { name: /Internships/ });
+      expect(internshipsTab).toHaveFocus();
+      expect(internshipsTab).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByText('Visual Design Intern')).toBeInTheDocument();
+    });
   });
 
   it('searches applicants by name', () => {
