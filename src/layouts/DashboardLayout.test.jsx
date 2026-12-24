@@ -1,10 +1,12 @@
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DemoProvider } from '../context/DemoContext';
+import { ThemeProvider } from '../context/ThemeContext';
 import { ToastProvider } from '../context/ToastContext';
-import { RequireRole } from './DashboardLayout';
+import { OpportunityListPage } from '../pages/StudentPages';
+import DashboardLayout, { RequireRole } from './DashboardLayout';
 
 function renderProtectedRoute(role, allowed, path = '/protected') {
   if (role) {
@@ -30,6 +32,30 @@ function renderProtectedRoute(role, allowed, path = '/protected') {
             </Route>
           </Routes>
         </DemoProvider>
+      </ToastProvider>
+    </MemoryRouter>,
+  );
+}
+
+function renderStudentOpportunityRoute(path) {
+  window.localStorage.setItem('cc-user', JSON.stringify({
+    name: 'Test Student',
+    email: 'test@example.com',
+    role: 'student',
+  }));
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <ToastProvider>
+        <ThemeProvider>
+          <DemoProvider>
+            <Routes>
+              <Route path="/app" element={<DashboardLayout />}>
+                <Route path="jobs" element={<OpportunityListPage type="Job" />} />
+                <Route path="internships" element={<OpportunityListPage type="Internship" />} />
+              </Route>
+            </Routes>
+          </DemoProvider>
+        </ThemeProvider>
       </ToastProvider>
     </MemoryRouter>,
   );
@@ -85,5 +111,23 @@ describe('role-based route protection', () => {
     renderProtectedRoute('recruiter', ['admin', 'recruiter']);
 
     expect(screen.getByText('Protected page reached')).toBeInTheDocument();
+  });
+});
+
+describe('dashboard opportunity search', () => {
+  beforeEach(() => window.localStorage.clear());
+  afterEach(cleanup);
+
+  it('keeps top-bar searches on internship listings when browsing internships', () => {
+    renderStudentOpportunityRoute('/app/internships');
+    const topbarSearch = screen.getByPlaceholderText('Search opportunities...');
+    fireEvent.change(topbarSearch, {
+      target: { value: 'Visual Design' },
+    });
+    fireEvent.keyDown(topbarSearch, { key: 'Enter' });
+
+    expect(screen.getByRole('heading', { name: 'Internships that open doors.' })).toBeInTheDocument();
+    expect(screen.getByText('Visual Design Intern')).toBeInTheDocument();
+    expect(screen.queryByText('Product Designer')).not.toBeInTheDocument();
   });
 });
