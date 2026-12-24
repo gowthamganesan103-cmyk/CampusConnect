@@ -15,6 +15,11 @@ const emptyProfile = {
   certifications: 'Google UX Design Certificate',
   resumeName: '',
 };
+const seedNotifications = [
+  { id: 'note-1', title: 'Interview invitation', body: 'Vercel would like to meet you next week.', time: '2 hours ago', unread: true },
+  { id: 'note-2', title: 'Profile tip', body: 'Add a project to make your profile stand out.', time: 'Yesterday', unread: true },
+  { id: 'note-3', title: 'New roles for you', body: 'We found 3 new opportunities matching your skills.', time: '2 days ago', unread: false },
+];
 
 function applicationNoteForStatus(status) {
   const notes = {
@@ -29,6 +34,18 @@ function applicationNoteForStatus(status) {
 
 function getInitial(key, fallback) {
   return readStorage(key, fallback);
+}
+
+function getInitialNotificationsByUser() {
+  const notificationsByUser = getInitial('cc-notifications-by-user', {});
+  const validNotificationsByUser = notificationsByUser && typeof notificationsByUser === 'object' && !Array.isArray(notificationsByUser)
+    ? Object.fromEntries(Object.entries(notificationsByUser).filter(([, notifications]) => Array.isArray(notifications)))
+    : {};
+  const legacyNotifications = getInitial('cc-notifications', seedNotifications);
+  if (!Object.prototype.hasOwnProperty.call(validNotificationsByUser, emptyProfile.email)) {
+    validNotificationsByUser[emptyProfile.email] = Array.isArray(legacyNotifications) ? legacyNotifications : [];
+  }
+  return validNotificationsByUser;
 }
 
 function getInitialSavedByUser() {
@@ -53,11 +70,9 @@ export function DemoProvider({ children }) {
   const [savedByUser, setSavedByUser] = useState(getInitialSavedByUser);
   const [directory, setDirectory] = useState(() => getInitial('cc-directory', seedDirectory));
   const [applicants, setApplicants] = useState(() => getInitial('cc-applicants', seedApplicants));
-  const [notifications, setNotifications] = useState(() => getInitial('cc-notifications', [
-    { id: 'note-1', title: 'Interview invitation', body: 'Vercel would like to meet you next week.', time: '2 hours ago', unread: true },
-    { id: 'note-2', title: 'Profile tip', body: 'Add a project to make your profile stand out.', time: 'Yesterday', unread: true },
-    { id: 'note-3', title: 'New roles for you', body: 'We found 3 new opportunities matching your skills.', time: '2 days ago', unread: false },
-  ]));
+  const [notificationsByUser, setNotificationsByUser] = useState(getInitialNotificationsByUser);
+  const activeEmail = user?.email?.trim().toLowerCase() || emptyProfile.email;
+  const notifications = notificationsByUser[activeEmail] || [];
 
   const persist = useCallback((key, setter, value) => {
     setter(value);
@@ -192,10 +207,10 @@ export function DemoProvider({ children }) {
   }, [applicants, applications, persist]);
 
   const markNotificationsRead = useCallback(() => {
-    persist('cc-notifications', setNotifications, notifications.map((note) => ({ ...note, unread: false })));
-  }, [notifications, persist]);
+    const next = notifications.map((note) => ({ ...note, unread: false }));
+    persist('cc-notifications-by-user', setNotificationsByUser, { ...notificationsByUser, [activeEmail]: next });
+  }, [activeEmail, notifications, notificationsByUser, persist]);
 
-  const activeEmail = user?.email?.trim().toLowerCase() || emptyProfile.email;
   const savedIds = savedByUser[activeEmail] || [];
 
   const visibleApplications = user?.role === 'student'
