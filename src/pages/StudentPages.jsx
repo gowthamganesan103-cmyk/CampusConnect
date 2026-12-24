@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { useOutletContext, useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useOutletContext, useParams, Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowDownWideNarrow, ArrowLeft, ArrowRight, Bookmark, BriefcaseBusiness, CalendarDays, Check,
   ChevronDown, Clock3, FileText, Filter, MapPin, Search, Sparkles, TrendingUp, Upload, Users,
@@ -130,10 +130,10 @@ export function OpportunityListPage({ type = 'Job' }) {
         const applied = applications.some((application) => application.jobId === item.id);
         const isSaved = savedIds.includes(item.id);
         return <article className="card job-card" key={item.id}>
-          <div className="job-header"><span className={`company-logo ${item.color}`}>{item.logo || initials(item.company)}</span><div className="job-header-main"><Link to={`/app/${isInternship ? 'internships' : 'jobs'}/${item.id}`}><h3>{item.title}</h3></Link><span className="job-company">{item.company} · {item.category}</span></div><button className={`icon-button${isSaved ? ' saved' : ''}`} aria-label={isSaved ? `Remove ${item.title} from saved` : `Save ${item.title}`} aria-pressed={isSaved} onClick={() => toast(toggleSaved(item.id) ? 'Opportunity saved.' : 'Opportunity removed from saved.', 'success')}><Bookmark size={16} fill={isSaved ? 'currentColor' : 'none'} /></button></div>
+          <div className="job-header"><span className={`company-logo ${item.color}`}>{item.logo || initials(item.company)}</span><div className="job-header-main"><Link to={`/app/${isInternship ? 'internships' : 'jobs'}/${item.id}`} state={{ fromOpportunityList: true }}><h3>{item.title}</h3></Link><span className="job-company">{item.company} · {item.category}</span></div><button className={`icon-button${isSaved ? ' saved' : ''}`} aria-label={isSaved ? `Remove ${item.title} from saved` : `Save ${item.title}`} aria-pressed={isSaved} onClick={() => toast(toggleSaved(item.id) ? 'Opportunity saved.' : 'Opportunity removed from saved.', 'success')}><Bookmark size={16} fill={isSaved ? 'currentColor' : 'none'} /></button></div>
           <div className="job-meta"><span><MapPin size={13} />{item.location}</span><span><BriefcaseBusiness size={13} />{item.type}</span><span><Clock3 size={13} />{item.posted}</span></div>
           <p className="job-description">{item.description}</p><div className="skill-list">{item.skills.map((skill) => <span className="skill-chip" key={skill}>{skill}</span>)}</div>
-          <div className="job-footer"><span className="salary">{item.salary}</span><div className="job-buttons"><Link className="button button-secondary button-small" to={`/app/${isInternship ? 'internships' : 'jobs'}/${item.id}`}>Details</Link><Button size="small" variant={applied ? 'secondary' : 'primary'} disabled={applied} onClick={() => doApply(item)}>{applied ? <><Check size={12} /> Applied</> : 'Apply now'}</Button></div></div>
+          <div className="job-footer"><span className="salary">{item.salary}</span><div className="job-buttons"><Link className="button button-secondary button-small" to={`/app/${isInternship ? 'internships' : 'jobs'}/${item.id}`} state={{ fromOpportunityList: true }}>Details</Link><Button size="small" variant={applied ? 'secondary' : 'primary'} disabled={applied} onClick={() => doApply(item)}>{applied ? <><Check size={12} /> Applied</> : 'Apply now'}</Button></div></div>
         </article>;
       })}</div> : <div className="card"><EmptyState title="No opportunities found" description="Try adjusting your search or clearing one of the filters." action={<Button variant="secondary" size="small" onClick={() => { setQuery(''); setCategory('All categories'); setLocation('All locations'); }}>Clear filters</Button>} /></div>}
       {filtered.length > pageSize && <nav className="pagination" aria-label="Opportunity pages"><button className="page-number" aria-label="Previous page" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>‹</button>{Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => <button key={number} className={`page-number${number === page ? ' active' : ''}`} aria-label={`Page ${number}`} aria-current={number === page ? 'page' : undefined} onClick={() => setPage(number)}>{number}</button>)}<button className="page-number" aria-label="Next page" disabled={page === pageCount} onClick={() => setPage((value) => value + 1)}>›</button></nav>}
@@ -143,6 +143,7 @@ export function OpportunityListPage({ type = 'Job' }) {
 
 export function OpportunityDetailPage({ type = 'Job' }) {
   const { id } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const { jobs, internships, applications, savedIds, toggleSaved, apply } = useDemo();
   const { toast } = useToast();
@@ -153,7 +154,7 @@ export function OpportunityDetailPage({ type = 'Job' }) {
   if (!item) return <div className="page-content"><EmptyState title="Opportunity not found" description="This role may have been removed or is no longer available." action={<Button onClick={() => navigate(`/app/${isInternship ? 'internships' : 'jobs'}`)}>Back to opportunities</Button>} /></div>;
 
   return <div className="page-content">
-    <button className="text-link back-link" onClick={() => navigate(-1)}><ArrowLeft size={14} /> Back to {isInternship ? 'internships' : 'jobs'}</button>
+    <button className="text-link back-link" onClick={() => location.state?.fromOpportunityList ? navigate(-1) : navigate(`/app/${isInternship ? 'internships' : 'jobs'}`)}><ArrowLeft size={14} /> Back to {isInternship ? 'internships' : 'jobs'}</button>
     <div className="detail-layout" style={{ marginTop: 18 }}>
       <section className="card detail-content">
         <div className="job-header"><span className={`company-logo ${item.color}`}>{item.logo}</span><div className="job-header-main"><span className="eyebrow">{item.category}</span><h2 className="detail-title">{item.title}</h2><span className="job-company">{item.company}</span></div><button className={`icon-button${saved ? ' saved' : ''}`} aria-label={saved ? 'Remove from saved' : 'Save opportunity'} onClick={() => toast(toggleSaved(id) ? 'Opportunity saved.' : 'Opportunity removed from saved.') }><Bookmark size={17} fill={saved ? 'currentColor' : 'none'} /></button></div>
