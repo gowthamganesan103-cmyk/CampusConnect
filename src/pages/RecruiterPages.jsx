@@ -45,14 +45,27 @@ export function PostingsPage() {
   const [query, setQuery] = useState('');
   const [editor, setEditor] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [validationError, setValidationError] = useState('');
   const current = type === 'Job' ? jobs : internships;
   const filtered = current.filter((item) => `${item.title} ${item.company} ${item.category}`.toLowerCase().includes(query.toLowerCase()));
-  const edit = (item) => setEditor(item ? { ...item, skills: item.skills.join(', ') } : { title: '', company: '', category: '', type: type === 'Job' ? 'Full-time' : 'Internship', location: '', salary: '', description: '', skills: '', color: 'violet', logo: '' });
+  const edit = (item) => {
+    setValidationError('');
+    setEditor(item ? { ...item, skills: item.skills.join(', ') } : { title: '', company: '', category: '', type: type === 'Job' ? 'Full-time' : 'Internship', location: '', salary: '', description: '', skills: '', color: 'violet', logo: '' });
+  };
   const save = (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const posting = Object.fromEntries(data.entries());
     posting.skills = String(posting.skills).split(',').map((skill) => skill.trim()).filter(Boolean);
+    const requiredFields = ['title', 'company', 'location', 'salary', 'description'];
+    const missingField = requiredFields.find((field) => !String(posting[field] || '').trim()) || (!posting.skills.length ? 'skills' : null);
+    if (missingField) {
+      setValidationError('Enter non-blank values for all required fields and at least one skill.');
+      event.currentTarget.elements.namedItem(missingField).focus();
+      return;
+    }
+    requiredFields.forEach((field) => { posting[field] = String(posting[field]).trim(); });
+    setValidationError('');
     if (editor.id) posting.id = editor.id;
     if (!posting.logo) posting.logo = posting.company.charAt(0).toUpperCase();
     savePosting(posting, type);
@@ -77,6 +90,7 @@ export function PostingsPage() {
       <div className="form-grid"><div className="form-group"><label className="form-label" htmlFor="posting-location">Location</label><input className="field" id="posting-location" name="location" defaultValue={editor.location} required placeholder="Remote or city" /></div><div className="form-group"><label className="form-label" htmlFor="posting-salary">Salary / stipend</label><input className="field" id="posting-salary" name="salary" defaultValue={editor.salary} required placeholder="$80k – $100k" /></div></div>
       <div className="form-group"><label className="form-label" htmlFor="posting-description">Description</label><textarea className="field" id="posting-description" name="description" defaultValue={editor.description} required maxLength={700} placeholder="What makes this opportunity exciting?" /></div>
       <div className="form-group"><label className="form-label" htmlFor="posting-skills">Skills (separate with commas)</label><input className="field" id="posting-skills" name="skills" defaultValue={editor.skills} required placeholder="React, Communication, Research" /></div>
+      {validationError && <p className="field-error" role="alert">{validationError}</p>}
       <input type="hidden" name="color" value={editor.color} /><input type="hidden" name="logo" value={editor.logo} />
     </form><div className="modal-actions"><Button variant="secondary" onClick={() => setEditor(null)}>Cancel</Button><Button type="submit" form="posting-form">{editor.id ? 'Save changes' : 'Publish posting'}</Button></div></Modal>}
     {deleteTarget && <ConfirmDialog title="Delete this posting?" description={`“${deleteTarget.title}” will be removed from this demo workspace.`} confirmLabel="Delete posting" danger onCancel={() => setDeleteTarget(null)} onConfirm={confirmDelete} />}
