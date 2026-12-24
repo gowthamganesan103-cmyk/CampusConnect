@@ -31,6 +31,18 @@ function getInitial(key, fallback) {
   return readStorage(key, fallback);
 }
 
+function getInitialSavedByUser() {
+  const savedByUser = getInitial('cc-saved-by-user', {});
+  const validSavedByUser = savedByUser && typeof savedByUser === 'object' && !Array.isArray(savedByUser)
+    ? Object.fromEntries(Object.entries(savedByUser).filter(([, ids]) => Array.isArray(ids)))
+    : {};
+  const legacySavedIds = getInitial('cc-saved', ['job-1', 'intern-2']);
+  if (!Object.prototype.hasOwnProperty.call(validSavedByUser, emptyProfile.email)) {
+    validSavedByUser[emptyProfile.email] = Array.isArray(legacySavedIds) ? legacySavedIds : [];
+  }
+  return validSavedByUser;
+}
+
 export function DemoProvider({ children }) {
   const [user, setUser] = useState(() => getInitial('cc-user', null));
   const [profile, setProfile] = useState(() => getInitial('cc-profile', emptyProfile));
@@ -38,7 +50,7 @@ export function DemoProvider({ children }) {
   const [internships, setInternships] = useState(() => getInitial('cc-internships', seedInternships));
   const [applications, setApplications] = useState(() => getInitial('cc-applications', seedApplications)
     .map((application) => ({ ...application, studentEmail: application.studentEmail || emptyProfile.email })));
-  const [savedIds, setSavedIds] = useState(() => getInitial('cc-saved', ['job-1', 'intern-2']));
+  const [savedByUser, setSavedByUser] = useState(getInitialSavedByUser);
   const [directory, setDirectory] = useState(() => getInitial('cc-directory', seedDirectory));
   const [applicants, setApplicants] = useState(() => getInitial('cc-applicants', seedApplicants));
   const [notifications, setNotifications] = useState(() => getInitial('cc-notifications', [
@@ -93,10 +105,12 @@ export function DemoProvider({ children }) {
   }, [persist, profile, user]);
 
   const toggleSaved = useCallback((id) => {
-    const next = savedIds.includes(id) ? savedIds.filter((item) => item !== id) : [id, ...savedIds];
-    persist('cc-saved', setSavedIds, next);
+    const email = user?.email?.trim().toLowerCase() || emptyProfile.email;
+    const currentSavedIds = savedByUser[email] || [];
+    const next = currentSavedIds.includes(id) ? currentSavedIds.filter((item) => item !== id) : [id, ...currentSavedIds];
+    persist('cc-saved-by-user', setSavedByUser, { ...savedByUser, [email]: next });
     return next.includes(id);
-  }, [persist, savedIds]);
+  }, [persist, savedByUser, user]);
 
   const apply = useCallback((item, type) => {
     const studentEmail = (user?.email || profile.email).trim().toLowerCase();
@@ -180,6 +194,9 @@ export function DemoProvider({ children }) {
   const markNotificationsRead = useCallback(() => {
     persist('cc-notifications', setNotifications, notifications.map((note) => ({ ...note, unread: false })));
   }, [notifications, persist]);
+
+  const activeEmail = user?.email?.trim().toLowerCase() || emptyProfile.email;
+  const savedIds = savedByUser[activeEmail] || [];
 
   const visibleApplications = user?.role === 'student'
     ? applications.filter((application) => application.studentEmail?.toLowerCase() === user.email.toLowerCase())
