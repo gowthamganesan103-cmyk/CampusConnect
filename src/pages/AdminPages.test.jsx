@@ -109,6 +109,9 @@ describe('admin management workflows', () => {
     });
 
     const applications = JSON.parse(window.localStorage.getItem('cc-applications'));
-    expect(applications.find((application) => application.id === 'app-1').status).toBe('Shortlisted');
+    expect(applications.find((application) => application.id === 'app-1')).toMatchObject({
+      status: 'Shortlisted',
+      note: 'The team would like to learn more about your application.',
+    });
   });
 });

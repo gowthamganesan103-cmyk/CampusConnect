@@ -24,4 +24,15 @@ describe('browser storage helpers', () => {
     expect(initials('Alex Morgan')).toBe('AM');
     expect(formatDate('2025-02-14', { month: 'short', day: 'numeric', timeZone: 'UTC' })).toBe('Feb 14');
   });
+
+  it('keeps date-only values on the same calendar day west of UTC', () => {
+    const originalTimezone = process.env.TZ;
+    process.env.TZ = 'America/Los_Angeles';
+    try {
+      expect(formatDate('2025-02-14')).toBe('Feb 14, 2025');
+    } finally {
+      if (originalTimezone === undefined) delete process.env.TZ;
+      else process.env.TZ = originalTimezone;
+    }
+  });
 });
