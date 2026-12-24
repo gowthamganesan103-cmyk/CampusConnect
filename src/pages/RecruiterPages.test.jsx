@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DemoProvider } from '../context/DemoContext';
 import { ToastProvider } from '../context/ToastContext';
-import { ApplicantsPage } from './RecruiterPages';
+import { ApplicantsPage, PostingsPage } from './RecruiterPages';
 
 function renderApplicantsPage() {
   return render(
@@ -12,6 +12,18 @@ function renderApplicantsPage() {
       <ToastProvider>
         <DemoProvider>
           <ApplicantsPage />
+        </DemoProvider>
+      </ToastProvider>
+    </MemoryRouter>,
+  );
+}
+
+function renderPostingsPage() {
+  return render(
+    <MemoryRouter>
+      <ToastProvider>
+        <DemoProvider>
+          <PostingsPage />
         </DemoProvider>
       </ToastProvider>
     </MemoryRouter>,
@@ -29,6 +41,22 @@ describe('recruiter applicant management', () => {
     expect(screen.getByText('Avery Chen')).toBeInTheDocument();
     expect(screen.getByText('Sam Rivera')).toBeInTheDocument();
     expect(screen.getByText('Taylor Morgan')).toBeInTheDocument();
+  });
+
+  describe('recruiter posting navigation', () => {
+    beforeEach(() => window.localStorage.clear());
+    afterEach(cleanup);
+
+    it('switches posting tabs with arrow keys', () => {
+      renderPostingsPage();
+      const jobsTab = screen.getByRole('tab', { name: /Jobs/ });
+      fireEvent.keyDown(jobsTab, { key: 'ArrowRight' });
+
+      const internshipsTab = screen.getByRole('tab', { name: /Internships/ });
+      expect(internshipsTab).toHaveFocus();
+      expect(internshipsTab).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByText('Visual Design Intern')).toBeInTheDocument();
+    });
   });
 
   it('searches applicants by name', () => {
@@ -60,6 +88,17 @@ describe('recruiter applicant management', () => {
     expect(screen.getByText('Sam Rivera')).toBeInTheDocument();
   });
 
+  it('searches applicants by skill', () => {
+    renderApplicantsPage();
+
+    fireEvent.change(screen.getByLabelText('Search applicants'), {
+      target: { value: 'typescript' },
+    });
+
+    expect(screen.getByText('Jordan Lee')).toBeInTheDocument();
+    expect(screen.queryByText('Avery Chen')).not.toBeInTheDocument();
+  });
+
   it('filters applicants by status', () => {
     renderApplicantsPage();
 
@@ -89,6 +128,22 @@ describe('recruiter applicant management', () => {
       'Jordan Lee',
       'Sam Rivera',
       'Taylor Morgan',
+    ]);
+  });
+
+  it('sorts applicants newest first by application date', () => {
+    renderApplicantsPage();
+
+    const rows = screen.getAllByRole('row').slice(1);
+    const names = rows.map((row) =>
+      within(row).getByText(/Jordan Lee|Avery Chen|Sam Rivera|Taylor Morgan/).textContent,
+    );
+
+    expect(names).toEqual([
+      'Avery Chen',
+      'Jordan Lee',
+      'Taylor Morgan',
+      'Sam Rivera',
     ]);
   });
 
@@ -126,6 +181,17 @@ describe('recruiter applicant management', () => {
     ).toBe('Shortlisted');
   });
 
+  it('moves an applicant to interview and persists the status', () => {
+    renderApplicantsPage();
+
+    const row = screen.getByText('Jordan Lee').closest('tr');
+    fireEvent.click(within(row).getByRole('button', { name: 'View profile' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move to interview' }));
+
+    const stored = JSON.parse(window.localStorage.getItem('cc-applicants'));
+    expect(stored.find((person) => person.id === 'student-1').status).toBe('Interview');
+  });
+
   it('rejects an applicant and persists the status', () => {
     renderApplicantsPage();
 
@@ -154,5 +220,44 @@ describe('recruiter applicant management', () => {
     });
 
     expect(screen.getByText('No applicants found')).toBeInTheDocument();
+  });
+});
+
+describe('recruiter posting management', () => {
+  beforeEach(() => window.localStorage.clear());
+  afterEach(cleanup);
+
+  it('rejects whitespace-only required fields and trims valid posting content', () => {
+    renderPostingsPage();
+    fireEvent.click(screen.getByRole('button', { name: /create posting/i }));
+    fireEvent.change(screen.getByLabelText('Role title'), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText('Company'), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText('Location'), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText('Salary / stipend'), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText('Skills (separate with commas)'), { target: { value: ' , , ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Publish posting' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter non-blank values');
+    expect(window.localStorage.getItem('cc-jobs')).toBeNull();
+    expect(screen.getByLabelText('Role title')).toHaveFocus();
+
+    fireEvent.change(screen.getByLabelText('Role title'), { target: { value: ' Product Designer ' } });
+    fireEvent.change(screen.getByLabelText('Company'), { target: { value: ' Acme Studio ' } });
+    fireEvent.change(screen.getByLabelText('Location'), { target: { value: ' Remote ' } });
+    fireEvent.change(screen.getByLabelText('Salary / stipend'), { target: { value: ' $90k ' } });
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: ' Build useful tools. ' } });
+    fireEvent.change(screen.getByLabelText('Skills (separate with commas)'), { target: { value: ' React, , Figma ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Publish posting' }));
+
+    const createdPosting = JSON.parse(window.localStorage.getItem('cc-jobs')).find((posting) => posting.title === 'Product Designer');
+    expect(createdPosting).toMatchObject({
+      company: 'Acme Studio',
+      location: 'Remote',
+      salary: '$90k',
+      description: 'Build useful tools.',
+      skills: ['React', 'Figma'],
+      logo: 'A',
+    });
   });
 });

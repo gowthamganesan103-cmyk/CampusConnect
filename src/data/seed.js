@@ -15,18 +15,18 @@ export const seedInternships = [
 ];
 
 export const seedApplications = [
-  { id: 'app-1', jobId: 'job-2', title: 'Frontend Engineer', company: 'Vercel', type: 'Job', status: 'Interview', appliedAt: '2026-12-14', updatedAt: '2026-12-19', interviewAt: '2027-01-08', note: 'Technical conversation scheduled for next week.' },
-  { id: 'app-2', jobId: 'intern-1', title: 'Software Engineering Intern', company: 'Stripe', type: 'Internship', status: 'In review', appliedAt: '2026-12-12', updatedAt: '2026-12-18', note: 'Your application is being reviewed by the hiring team.' },
-  { id: 'app-3', jobId: 'job-1', title: 'Product Designer', company: 'Linear', type: 'Job', status: 'Applied', appliedAt: '2026-12-10', updatedAt: '2026-12-10', note: 'Application submitted successfully.' },
-  { id: 'app-4', jobId: 'intern-2', title: 'Visual Design Intern', company: 'Dropbox', type: 'Internship', status: 'Shortlisted', appliedAt: '2026-12-07', updatedAt: '2026-12-15', note: 'The team would like to learn more about your portfolio.' },
-  { id: 'app-5', jobId: 'job-4', title: 'Data Analyst', company: 'Figma', type: 'Job', status: 'Rejected', appliedAt: '2026-11-30', updatedAt: '2026-12-06', note: 'The team decided to move forward with other candidates.' },
+  { id: 'app-1', jobId: 'job-2', studentEmail: 'alex.morgan@campus.edu', title: 'Frontend Engineer', company: 'Vercel', type: 'Job', status: 'Interview', appliedAt: '2026-12-14', updatedAt: '2026-12-19', interviewAt: '2027-01-08', note: 'Technical conversation scheduled for next week.' },
+  { id: 'app-2', jobId: 'intern-1', studentEmail: 'alex.morgan@campus.edu', title: 'Software Engineering Intern', company: 'Stripe', type: 'Internship', status: 'In review', appliedAt: '2026-12-12', updatedAt: '2026-12-18', note: 'Your application is being reviewed by the hiring team.' },
+  { id: 'app-3', jobId: 'job-1', studentEmail: 'alex.morgan@campus.edu', title: 'Product Designer', company: 'Linear', type: 'Job', status: 'Applied', appliedAt: '2026-12-10', updatedAt: '2026-12-10', note: 'Application submitted successfully.' },
+  { id: 'app-4', jobId: 'intern-2', studentEmail: 'alex.morgan@campus.edu', title: 'Visual Design Intern', company: 'Dropbox', type: 'Internship', status: 'Shortlisted', appliedAt: '2026-12-07', updatedAt: '2026-12-15', note: 'The team would like to learn more about your portfolio.' },
+  { id: 'app-5', jobId: 'job-4', studentEmail: 'alex.morgan@campus.edu', title: 'Data Analyst', company: 'Figma', type: 'Job', status: 'Rejected', appliedAt: '2026-11-30', updatedAt: '2026-12-06', note: 'The team decided to move forward with other candidates.' },
 ];
 
 export const seedApplicants = [
-  { id: 'student-1', name: 'Jordan Lee', email: 'jordan.lee@campus.edu', school: 'Northwestern University', major: 'Computer Science', year: '2026', skills: ['React', 'TypeScript', 'Figma'], role: 'student', status: 'Applied', appliedTo: 'Frontend Engineer' },
-  { id: 'student-2', name: 'Avery Chen', email: 'avery.chen@campus.edu', school: 'University of Michigan', major: 'Human-Computer Interaction', year: '2025', skills: ['Figma', 'Research', 'Prototyping'], role: 'student', status: 'Shortlisted', appliedTo: 'Product Designer' },
-  { id: 'student-3', name: 'Sam Rivera', email: 'sam.rivera@campus.edu', school: 'UCLA', major: 'Statistics', year: '2026', skills: ['Python', 'SQL', 'Tableau'], role: 'student', status: 'Applied', appliedTo: 'Data Analyst' },
-  { id: 'student-4', name: 'Taylor Morgan', email: 'taylor.morgan@campus.edu', school: 'NYU', major: 'Marketing', year: '2025', skills: ['Content', 'Analytics', 'Research'], role: 'student', status: 'Rejected', appliedTo: 'Growth Marketing Associate' },
+  { id: 'student-1', name: 'Jordan Lee', email: 'jordan.lee@campus.edu', school: 'Northwestern University', major: 'Computer Science', year: '2026', skills: ['React', 'TypeScript', 'Figma'], role: 'student', status: 'Applied', appliedTo: 'Frontend Engineer', appliedAt: '2026-12-18T10:00:00.000Z' },
+  { id: 'student-2', name: 'Avery Chen', email: 'avery.chen@campus.edu', school: 'University of Michigan', major: 'Human-Computer Interaction', year: '2025', skills: ['Figma', 'Research', 'Prototyping'], role: 'student', status: 'Shortlisted', appliedTo: 'Product Designer', appliedAt: '2026-12-22T10:00:00.000Z' },
+  { id: 'student-3', name: 'Sam Rivera', email: 'sam.rivera@campus.edu', school: 'UCLA', major: 'Statistics', year: '2026', skills: ['Python', 'SQL', 'Tableau'], role: 'student', status: 'Applied', appliedTo: 'Data Analyst', appliedAt: '2026-12-12T10:00:00.000Z' },
+  { id: 'student-4', name: 'Taylor Morgan', email: 'taylor.morgan@campus.edu', school: 'NYU', major: 'Marketing', year: '2025', skills: ['Content', 'Analytics', 'Research'], role: 'student', status: 'Rejected', appliedTo: 'Growth Marketing Associate', appliedAt: '2026-12-15T10:00:00.000Z' },
 ];
 
 export const seedDirectory = [

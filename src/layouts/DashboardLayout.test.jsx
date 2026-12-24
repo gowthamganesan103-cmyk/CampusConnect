@@ -1,6 +1,6 @@
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DemoProvider } from '../context/DemoContext';
 import { ThemeProvider } from '../context/ThemeContext';
@@ -111,6 +111,32 @@ describe('role-based route protection', () => {
     renderProtectedRoute('recruiter', ['admin', 'recruiter']);
 
     expect(screen.getByText('Protected page reached')).toBeInTheDocument();
+  });
+
+  it('does not show student opportunity search to recruiters', () => {
+    window.localStorage.setItem('cc-user', JSON.stringify({
+      name: 'Recruiter User',
+      email: 'recruiter@example.com',
+      role: 'recruiter',
+    }));
+
+    render(
+      <MemoryRouter initialEntries={['/app']}>
+        <ThemeProvider>
+          <ToastProvider>
+            <DemoProvider>
+              <Routes>
+                <Route path="/app" element={<DashboardLayout />}>
+                  <Route index element={<Outlet />} />
+                </Route>
+              </Routes>
+            </DemoProvider>
+          </ToastProvider>
+        </ThemeProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByLabelText('Search opportunities')).not.toBeInTheDocument();
   });
 });
 
