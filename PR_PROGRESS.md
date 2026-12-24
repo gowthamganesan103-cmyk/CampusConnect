@@ -24,5 +24,6 @@ These are independent improvements opened for review. No pull requests have been
 | [#26](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/26) | Validate recruiter posting content | `fix/recruiter-posting-content-validation` | Open | 51 tests passed; build passed |
 | [#27](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/27) | Support keyboard navigation in tab lists | `fix/keyboard-tab-navigation` | Open | 53 tests passed; build passed |
 | [#28](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/28) | Preserve internship search destination | `fix/topbar-internship-search` | Open | 51 tests passed; build passed |
+| [#29](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/29) | Validate and trim student profile names | `fix/student-profile-name-validation` | Open | 51 tests passed; build passed |
 
 Target: up to 30 meaningful pull requests. Each PR remains separate and requires explicit approval before merging.
