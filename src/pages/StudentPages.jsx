@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { useOutletContext, useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useOutletContext, useParams, Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowDownWideNarrow, ArrowLeft, ArrowRight, Bookmark, BriefcaseBusiness, CalendarDays, Check,
   ChevronDown, Clock3, FileText, Filter, MapPin, Search, Sparkles, TrendingUp, Upload, Users,
@@ -9,8 +9,8 @@ import {
 } from 'recharts';
 import { useDemo } from '../context/DemoContext';
 import { useToast } from '../context/ToastContext';
-import { Avatar, Button, EmptyState, Modal, PageHeader, SectionTitle, StatusBadge } from '../components/UI';
-import { formatDate, initials } from '../utils/storage';
+import { Avatar, Button, EmptyState, Modal, PageHeader, SectionTitle, StatusBadge, TabList } from '../components/UI';
+import { formatDate, initials, parseDate } from '../utils/storage';
 
 const chartData = [
   { week: 'Jan 6', applications: 1 }, { week: 'Jan 13', applications: 3 },
@@ -58,7 +58,7 @@ export function StudentDashboard() {
         <section className="card card-pad">
           <SectionTitle title="Coming up" subtitle="Stay ready for your next conversation" />
           {upcoming.length ? upcoming.map((item) => {
-            const interviewDate = new Date(item.interviewAt || item.appliedAt);
+            const interviewDate = parseDate(item.interviewAt || item.appliedAt);
             return <div className="upcoming-row" key={item.id}><span className="upcoming-date"><strong>{interviewDate.getDate()}</strong><small>{interviewDate.toLocaleString('en-US', { month: 'short' })}</small></span><span><strong>{item.title}</strong><small>{item.company} · Interview</small></span><CalendarDays size={15} /></div>;
           }) : <div className="empty-compact"><CalendarDays size={22} /><span>No interviews on your calendar yet.</span></div>}
           <div className="upcoming-tip"><Sparkles size={14} /><span>New opportunities are added every week. Keep exploring!</span></div>
@@ -89,7 +89,7 @@ export function OpportunityListPage({ type = 'Job' }) {
   const [location, setLocation] = useState('All locations');
   const [sort, setSort] = useState('Recommended');
   const [page, setPage] = useState(1);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const outletContext = useOutletContext();
   const topSearch = outletContext?.search || '';
   const urlSearch = searchParams.get('q') || '';
@@ -112,6 +112,27 @@ export function OpportunityListPage({ type = 'Job' }) {
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
 
+  const clearFilters = () => {
+    setQuery('');
+    setCategory('All categories');
+    setLocation('All locations');
+    setPage(1);
+    outletContext?.setSearch?.('');
+    if (searchParams.has('q')) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('q');
+      setSearchParams(nextParams, { replace: true });
+    }
+  };
+
+  useEffect(() => {
+    setPage(1);
+  }, [effectiveSearch, category, location, sort]);
+
+  useEffect(() => {
+    setPage((currentPage) => Math.min(currentPage, pageCount));
+  }, [pageCount]);
+
   const doApply = (item) => {
     const result = apply(item, type);
     toast(result.applied ? `Application submitted to ${item.company}.` : `You already applied to ${item.company}.`, result.applied ? 'success' : 'info');
@@ -130,12 +151,12 @@ export function OpportunityListPage({ type = 'Job' }) {
         const applied = applications.some((application) => application.jobId === item.id);
         const isSaved = savedIds.includes(item.id);
         return <article className="card job-card" key={item.id}>
-          <div className="job-header"><span className={`company-logo ${item.color}`}>{item.logo || initials(item.company)}</span><div className="job-header-main"><Link to={`/app/${isInternship ? 'internships' : 'jobs'}/${item.id}`}><h3>{item.title}</h3></Link><span className="job-company">{item.company} · {item.category}</span></div><button className={`icon-button${isSaved ? ' saved' : ''}`} aria-label={isSaved ? `Remove ${item.title} from saved` : `Save ${item.title}`} aria-pressed={isSaved} onClick={() => toast(toggleSaved(item.id) ? 'Opportunity saved.' : 'Opportunity removed from saved.', 'success')}><Bookmark size={16} fill={isSaved ? 'currentColor' : 'none'} /></button></div>
+          <div className="job-header"><span className={`company-logo ${item.color}`}>{item.logo || initials(item.company)}</span><div className="job-header-main"><Link to={`/app/${isInternship ? 'internships' : 'jobs'}/${item.id}`} state={{ fromOpportunityList: true }}><h3>{item.title}</h3></Link><span className="job-company">{item.company} · {item.category}</span></div><button className={`icon-button${isSaved ? ' saved' : ''}`} aria-label={isSaved ? `Remove ${item.title} from saved` : `Save ${item.title}`} aria-pressed={isSaved} onClick={() => toast(toggleSaved(item.id) ? 'Opportunity saved.' : 'Opportunity removed from saved.', 'success')}><Bookmark size={16} fill={isSaved ? 'currentColor' : 'none'} /></button></div>
           <div className="job-meta"><span><MapPin size={13} />{item.location}</span><span><BriefcaseBusiness size={13} />{item.type}</span><span><Clock3 size={13} />{item.posted}</span></div>
           <p className="job-description">{item.description}</p><div className="skill-list">{item.skills.map((skill) => <span className="skill-chip" key={skill}>{skill}</span>)}</div>
-          <div className="job-footer"><span className="salary">{item.salary}</span><div className="job-buttons"><Link className="button button-secondary button-small" to={`/app/${isInternship ? 'internships' : 'jobs'}/${item.id}`}>Details</Link><Button size="small" variant={applied ? 'secondary' : 'primary'} disabled={applied} onClick={() => doApply(item)}>{applied ? <><Check size={12} /> Applied</> : 'Apply now'}</Button></div></div>
+          <div className="job-footer"><span className="salary">{item.salary}</span><div className="job-buttons"><Link className="button button-secondary button-small" to={`/app/${isInternship ? 'internships' : 'jobs'}/${item.id}`} state={{ fromOpportunityList: true }}>Details</Link><Button size="small" variant={applied ? 'secondary' : 'primary'} disabled={applied} onClick={() => doApply(item)}>{applied ? <><Check size={12} /> Applied</> : 'Apply now'}</Button></div></div>
         </article>;
-      })}</div> : <div className="card"><EmptyState title="No opportunities found" description="Try adjusting your search or clearing one of the filters." action={<Button variant="secondary" size="small" onClick={() => { setQuery(''); setCategory('All categories'); setLocation('All locations'); }}>Clear filters</Button>} /></div>}
+      })}</div> : <div className="card"><EmptyState title="No opportunities found" description="Try adjusting your search or clearing one of the filters." action={<Button variant="secondary" size="small" onClick={clearFilters}>Clear filters</Button>} /></div>}
       {filtered.length > pageSize && <nav className="pagination" aria-label="Opportunity pages"><button className="page-number" aria-label="Previous page" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>‹</button>{Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => <button key={number} className={`page-number${number === page ? ' active' : ''}`} aria-label={`Page ${number}`} aria-current={number === page ? 'page' : undefined} onClick={() => setPage(number)}>{number}</button>)}<button className="page-number" aria-label="Next page" disabled={page === pageCount} onClick={() => setPage((value) => value + 1)}>›</button></nav>}
     </div>
   );
@@ -143,6 +164,7 @@ export function OpportunityListPage({ type = 'Job' }) {
 
 export function OpportunityDetailPage({ type = 'Job' }) {
   const { id } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const { jobs, internships, applications, savedIds, toggleSaved, apply } = useDemo();
   const { toast } = useToast();
@@ -153,7 +175,7 @@ export function OpportunityDetailPage({ type = 'Job' }) {
   if (!item) return <div className="page-content"><EmptyState title="Opportunity not found" description="This role may have been removed or is no longer available." action={<Button onClick={() => navigate(`/app/${isInternship ? 'internships' : 'jobs'}`)}>Back to opportunities</Button>} /></div>;
 
   return <div className="page-content">
-    <button className="text-link back-link" onClick={() => navigate(-1)}><ArrowLeft size={14} /> Back to {isInternship ? 'internships' : 'jobs'}</button>
+    <button className="text-link back-link" onClick={() => location.state?.fromOpportunityList ? navigate(-1) : navigate(`/app/${isInternship ? 'internships' : 'jobs'}`)}><ArrowLeft size={14} /> Back to {isInternship ? 'internships' : 'jobs'}</button>
     <div className="detail-layout" style={{ marginTop: 18 }}>
       <section className="card detail-content">
         <div className="job-header"><span className={`company-logo ${item.color}`}>{item.logo}</span><div className="job-header-main"><span className="eyebrow">{item.category}</span><h2 className="detail-title">{item.title}</h2><span className="job-company">{item.company}</span></div><button className={`icon-button${saved ? ' saved' : ''}`} aria-label={saved ? 'Remove from saved' : 'Save opportunity'} aria-pressed={saved} onClick={() => toast(toggleSaved(id) ? 'Opportunity saved.' : 'Opportunity removed from saved.') }><Bookmark size={17} fill={saved ? 'currentColor' : 'none'} /></button></div>
@@ -176,7 +198,7 @@ export function ApplicationsPage() {
   const filtered = filter === 'All' ? applications : applications.filter((item) => item.status === filter);
   return <div className="page-content">
     <PageHeader eyebrow="Keep your momentum" title="Your applications." description="Every next step, all in one place." action={<span className="role-badge">{applications.length} total</span>} />
-    <div className="tabs" role="tablist" aria-label="Filter applications">{statuses.map((status) => <button role="tab" aria-selected={filter === status} className={`tab-button${filter === status ? ' active' : ''}`} key={status} onClick={() => setFilter(status)}>{status}{status === 'All' ? ` (${applications.length})` : ''}</button>)}</div>
+    <TabList label="Filter applications" value={filter} options={statuses.map((status) => ({ value: status, label: `${status}${status === 'All' ? ` (${applications.length})` : ''}` }))} onChange={setFilter} />
     <div className="card table-card"><div className="table-wrap">{filtered.length ? <table className="data-table"><thead><tr><th>Opportunity</th><th>Type</th><th>Date applied</th><th>Last update</th><th>Status</th><th /></tr></thead><tbody>{filtered.map((item) => <tr key={item.id}><td><strong>{item.title}</strong><small>{item.company}</small></td><td>{item.type}</td><td>{formatDate(item.appliedAt)}</td><td>{formatDate(item.updatedAt, { month: 'short', day: 'numeric' })}</td><td><StatusBadge status={item.status} /></td><td><Button variant="ghost" size="small" onClick={() => setSelected(item)}>View details</Button></td></tr>)}</tbody></table> : <EmptyState title="Nothing in this view yet" description={filter === 'All' ? 'Explore opportunities and submit your first application.' : `No applications with the “${filter}” status.`} action={filter === 'All' && <Link className="button button-primary button-small" to="/app/jobs">Explore jobs</Link>} />}</div></div>
     {selected && <Modal title={selected.title} description={`${selected.company} · ${selected.type}`} onClose={() => setSelected(null)} width="480px"><div className="application-detail"><div className="detail-fact"><span>Application status</span><StatusBadge status={selected.status} /></div><div className="detail-fact"><span>Applied on</span><strong>{formatDate(selected.appliedAt)}</strong></div><div className="detail-fact"><span>Last updated</span><strong>{formatDate(selected.updatedAt)}</strong></div><div className="application-note"><strong>Latest update</strong><p>{selected.note}</p></div><h3>Application journey</h3><div className="timeline"><div className="timeline-item"><span className="timeline-dot" /><div><strong>Application submitted</strong><small>{formatDate(selected.appliedAt)}</small></div></div><div className="timeline-item"><span className={`timeline-dot${selected.status === 'Applied' ? ' inactive' : ''}`} /><div><strong>{selected.status === 'Rejected' ? 'Application closed' : selected.status === 'Interview' ? 'Interview invitation' : selected.status === 'Shortlisted' ? 'Shortlisted by the team' : 'In review'}</strong><small>{formatDate(selected.updatedAt)}</small></div></div></div></div></Modal>}
   </div>;
@@ -202,14 +224,25 @@ export function ProfilePage() {
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [resumeName, setResumeName] = useState(profile.resumeName || '');
+  const [validationError, setValidationError] = useState('');
   const fileRef = useRef(null);
   const completion = completionFor(profile);
+  const openEditor = () => {
+    setValidationError('');
+    setEditing(true);
+  };
   const save = (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const next = Object.fromEntries(data.entries());
+    const next = Object.fromEntries([...data.entries()].map(([key, value]) => [key, String(value).trim()]));
+    if (next.name.length < 2) {
+      setValidationError('Please enter your full name.');
+      document.getElementById('profile-name')?.focus();
+      return;
+    }
     next.skills = String(next.skills || '').split(',').map((skill) => skill.trim()).filter(Boolean);
     next.resumeName = resumeName;
+    setValidationError('');
     updateProfile(next);
     setEditing(false);
     toast('Your profile has been updated.');
@@ -232,18 +265,19 @@ export function ProfilePage() {
     toast('Resume added to your demo profile.');
   };
   return <div className="page-content">
-    <PageHeader eyebrow="Show them what makes you, you" title="Your profile." description="A thoughtful profile helps the right opportunities find you." action={<Button onClick={() => setEditing(true)}>Edit profile</Button>} />
+    <PageHeader eyebrow="Show them what makes you, you" title="Your profile." description="A thoughtful profile helps the right opportunities find you." action={<Button onClick={openEditor}>Edit profile</Button>} />
     <div className="profile-layout">
-      <aside className="card profile-summary"><Avatar name={profile.name} /><h3>{profile.name}</h3><p>{profile.major} · Class of {profile.graduation}</p><span className="profile-school"><span><Users size={13} /></span> {profile.school}</span><div className="profile-meter"><div><strong>Profile strength</strong><strong>{completion}%</strong></div><div className="meter-track"><div className="meter-fill" style={{ width: `${completion}%` }} /></div><p className="muted small">A complete profile can help you stand out.</p></div><Button variant="secondary" className="button-full" onClick={() => setEditing(true)}>Edit details</Button></aside>
+      <aside className="card profile-summary"><Avatar name={profile.name} /><h3>{profile.name}</h3><p>{profile.major} · Class of {profile.graduation}</p><span className="profile-school"><span><Users size={13} /></span> {profile.school}</span><div className="profile-meter"><div><strong>Profile strength</strong><strong>{completion}%</strong></div><div className="meter-track"><div className="meter-fill" style={{ width: `${completion}%` }} /></div><p className="muted small">A complete profile can help you stand out.</p></div><Button variant="secondary" className="button-full" onClick={openEditor}>Edit details</Button></aside>
       <div>
-        <section className="card profile-section"><div className="section-title"><h3>About me</h3><button className="text-link" onClick={() => setEditing(true)}>Edit</button></div><p className="profile-bio">{profile.bio || 'Add a short introduction to help recruiters get to know you.'}</p><div className="profile-info-grid"><div><span>Email</span><strong>{profile.email}</strong></div><div><span>School</span><strong>{profile.school}</strong></div><div><span>Field of study</span><strong>{profile.major}</strong></div><div><span>Graduation year</span><strong>{profile.graduation}</strong></div></div></section>
-        <section className="card profile-section"><div className="section-title"><h3>Skills</h3><button className="text-link" onClick={() => setEditing(true)}>Edit</button></div><div className="skill-list">{profile.skills?.length ? profile.skills.map((skill) => <span className="skill-chip profile-skill" key={skill}>{skill}</span>) : <span className="muted small">Add skills to show what you bring.</span>}</div></section>
-        <section className="card profile-section"><div className="section-title"><h3>Projects & certifications</h3><button className="text-link" onClick={() => setEditing(true)}>Edit</button></div><div className="profile-info-grid"><div><span>Projects</span><strong>{profile.projects || 'Add a project'}</strong></div><div><span>Certifications</span><strong>{profile.certifications || 'Add a certification'}</strong></div></div></section>
+        <section className="card profile-section"><div className="section-title"><h3>About me</h3><button className="text-link" onClick={openEditor}>Edit</button></div><p className="profile-bio">{profile.bio || 'Add a short introduction to help recruiters get to know you.'}</p><div className="profile-info-grid"><div><span>Email</span><strong>{profile.email}</strong></div><div><span>School</span><strong>{profile.school}</strong></div><div><span>Field of study</span><strong>{profile.major}</strong></div><div><span>Graduation year</span><strong>{profile.graduation}</strong></div></div></section>
+        <section className="card profile-section"><div className="section-title"><h3>Skills</h3><button className="text-link" onClick={openEditor}>Edit</button></div><div className="skill-list">{profile.skills?.length ? profile.skills.map((skill) => <span className="skill-chip profile-skill" key={skill}>{skill}</span>) : <span className="muted small">Add skills to show what you bring.</span>}</div></section>
+        <section className="card profile-section"><div className="section-title"><h3>Projects & certifications</h3><button className="text-link" onClick={openEditor}>Edit</button></div><div className="profile-info-grid"><div><span>Projects</span><strong>{profile.projects || 'Add a project'}</strong></div><div><span>Certifications</span><strong>{profile.certifications || 'Add a certification'}</strong></div></div></section>
         <section className="card profile-section"><h3>Resume</h3><input ref={fileRef} type="file" accept=".pdf,.doc,.docx" className="visually-hidden" onChange={pickResume} aria-label="Upload resume" /><div className="resume-box"><span className="activity-icon"><FileText size={17} /></span><div className="resume-copy"><strong>{resumeName || 'Add your resume'}</strong><small>{resumeName ? 'Saved in this browser demo only.' : 'PDF or Word · up to 5 MB'}</small></div><Button variant="secondary" size="small" onClick={() => fileRef.current?.click()}><Upload size={13} /> {resumeName ? 'Replace' : 'Upload'}</Button></div><p className="demo-hint">Your resume is not uploaded to a server. Only its filename is saved in this browser.</p></section>
       </div>
     </div>
     {editing && <Modal title="Edit your profile" description="A few details can make a big difference." onClose={() => setEditing(false)} width="620px"><form id="profile-form" onSubmit={save}>
-      <div className="form-grid"><div className="form-group"><label className="form-label" htmlFor="profile-name">Full name</label><input id="profile-name" className="field" name="name" defaultValue={profile.name} required /></div><div className="form-group"><label className="form-label" htmlFor="profile-email">Email</label><input id="profile-email" className="field" name="email" type="email" defaultValue={profile.email} required /></div></div>
+      <div className="form-grid"><div className="form-group"><label className="form-label" htmlFor="profile-name">Full name</label><input id="profile-name" className="field" name="name" defaultValue={profile.name} required aria-invalid={Boolean(validationError)} aria-describedby={validationError ? 'profile-name-error' : undefined} /></div><div className="form-group"><label className="form-label" htmlFor="profile-email">Email</label><input className="field" id="profile-email" name="email" type="email" defaultValue={profile.email} required /></div></div>
+      {validationError && <p className="field-error" id="profile-name-error" role="alert">{validationError}</p>}
       <div className="form-grid"><div className="form-group"><label className="form-label" htmlFor="profile-school">School</label><input id="profile-school" className="field" name="school" defaultValue={profile.school} /></div><div className="form-group"><label className="form-label" htmlFor="profile-major">Field of study</label><input id="profile-major" className="field" name="major" defaultValue={profile.major} /></div></div>
       <div className="form-grid"><div className="form-group"><label className="form-label" htmlFor="profile-grad">Graduation year</label><input id="profile-grad" className="field" name="graduation" defaultValue={profile.graduation} /></div><div className="form-group"><label className="form-label" htmlFor="profile-skills">Skills</label><input id="profile-skills" className="field" name="skills" defaultValue={profile.skills?.join(', ')} placeholder="React, Research, Figma" /></div></div>
       <div className="form-group"><label className="form-label" htmlFor="profile-bio">Short introduction</label><textarea id="profile-bio" className="field" name="bio" defaultValue={profile.bio} maxLength={400} /></div>

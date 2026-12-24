@@ -6,7 +6,7 @@ import {
 } from 'recharts';
 import { useDemo } from '../context/DemoContext';
 import { useToast } from '../context/ToastContext';
-import { Avatar, Button, ConfirmDialog, EmptyState, Modal, PageHeader, SectionTitle, StatusBadge } from '../components/UI';
+import { Avatar, Button, ConfirmDialog, EmptyState, Modal, PageHeader, SectionTitle, StatusBadge, TabList } from '../components/UI';
 
 const recruiterTrend = [
   { month: 'Sep', applications: 18 }, { month: 'Oct', applications: 27 },
@@ -45,14 +45,27 @@ export function PostingsPage() {
   const [query, setQuery] = useState('');
   const [editor, setEditor] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [validationError, setValidationError] = useState('');
   const current = type === 'Job' ? jobs : internships;
   const filtered = current.filter((item) => `${item.title} ${item.company} ${item.category}`.toLowerCase().includes(query.toLowerCase()));
-  const edit = (item) => setEditor(item ? { ...item, skills: item.skills.join(', ') } : { title: '', company: '', category: '', type: type === 'Job' ? 'Full-time' : 'Internship', location: '', salary: '', description: '', skills: '', color: 'violet', logo: '' });
+  const edit = (item) => {
+    setValidationError('');
+    setEditor(item ? { ...item, skills: item.skills.join(', ') } : { title: '', company: '', category: '', type: type === 'Job' ? 'Full-time' : 'Internship', location: '', salary: '', description: '', skills: '', color: 'violet', logo: '' });
+  };
   const save = (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const posting = Object.fromEntries(data.entries());
     posting.skills = String(posting.skills).split(',').map((skill) => skill.trim()).filter(Boolean);
+    const requiredFields = ['title', 'company', 'location', 'salary', 'description'];
+    const missingField = requiredFields.find((field) => !String(posting[field] || '').trim()) || (!posting.skills.length ? 'skills' : null);
+    if (missingField) {
+      setValidationError('Enter non-blank values for all required fields and at least one skill.');
+      event.currentTarget.elements.namedItem(missingField).focus();
+      return;
+    }
+    requiredFields.forEach((field) => { posting[field] = String(posting[field]).trim(); });
+    setValidationError('');
     if (editor.id) posting.id = editor.id;
     if (!posting.logo) posting.logo = posting.company.charAt(0).toUpperCase();
     savePosting(posting, type);
@@ -67,7 +80,7 @@ export function PostingsPage() {
   return <div className="page-content">
     <PageHeader eyebrow="Your opportunities" title="Manage postings." description="Create, update, and keep track of the roles you’re sharing." action={<Button onClick={() => edit(null)}><CirclePlus size={15} /> Create posting</Button>} />
     <div className="toolbar">
-      <div className="tabs" role="tablist" aria-label="Posting type"><button className={`tab-button${type === 'Job' ? ' active' : ''}`} role="tab" aria-selected={type === 'Job'} onClick={() => setType('Job')}>Jobs ({jobs.length})</button><button className={`tab-button${type === 'Internship' ? ' active' : ''}`} role="tab" aria-selected={type === 'Internship'} onClick={() => setType('Internship')}>Internships ({internships.length})</button></div>
+      <TabList label="Posting type" value={type} options={[{ value: 'Job', label: `Jobs (${jobs.length})` }, { value: 'Internship', label: `Internships (${internships.length})` }]} onChange={setType} />
       <div className="search-field"><Search size={15} /><input className="field" placeholder="Search postings..." value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search postings" /></div>
     </div>
     <section className="card"><div className="table-wrap">{filtered.length ? <table className="data-table"><thead><tr><th>Position</th><th>Location</th><th>Applicants</th><th>Posted</th><th>Status</th><th>Actions</th></tr></thead><tbody>{filtered.map((item, index) => <tr key={item.id}><td><div className="table-person"><span className={`company-logo mini-logo ${item.color}`}>{item.logo}</span><span><strong>{item.title}</strong><small>{item.company} · {item.category}</small></span></div></td><td>{item.location}</td><td>{[18, 12, 9, 7, 5][index % 5]}</td><td>{item.posted}</td><td><span className="status-pill status-shortlisted">Active</span></td><td><div className="table-actions"><button className="icon-button" aria-label={`Edit ${item.title}`} onClick={() => edit(item)}><Pencil size={14} /></button><button className="icon-button delete-action" aria-label={`Delete ${item.title}`} onClick={() => setDeleteTarget(item)}><Trash2 size={14} /></button></div></td></tr>)}</tbody></table> : <EmptyState title="No postings match" description="Try a different search, or create a new opportunity." action={<Button onClick={() => edit(null)}>Create posting</Button>} />}</div></section>
@@ -77,6 +90,7 @@ export function PostingsPage() {
       <div className="form-grid"><div className="form-group"><label className="form-label" htmlFor="posting-location">Location</label><input className="field" id="posting-location" name="location" defaultValue={editor.location} required placeholder="Remote or city" /></div><div className="form-group"><label className="form-label" htmlFor="posting-salary">Salary / stipend</label><input className="field" id="posting-salary" name="salary" defaultValue={editor.salary} required placeholder="$80k – $100k" /></div></div>
       <div className="form-group"><label className="form-label" htmlFor="posting-description">Description</label><textarea className="field" id="posting-description" name="description" defaultValue={editor.description} required maxLength={700} placeholder="What makes this opportunity exciting?" /></div>
       <div className="form-group"><label className="form-label" htmlFor="posting-skills">Skills (separate with commas)</label><input className="field" id="posting-skills" name="skills" defaultValue={editor.skills} required placeholder="React, Communication, Research" /></div>
+      {validationError && <p className="field-error" role="alert">{validationError}</p>}
       <input type="hidden" name="color" value={editor.color} /><input type="hidden" name="logo" value={editor.logo} />
     </form><div className="modal-actions"><Button variant="secondary" onClick={() => setEditor(null)}>Cancel</Button><Button type="submit" form="posting-form">{editor.id ? 'Save changes' : 'Publish posting'}</Button></div></Modal>}
     {deleteTarget && <ConfirmDialog title="Delete this posting?" description={`“${deleteTarget.title}” will be removed from this demo workspace.`} confirmLabel="Delete posting" danger onCancel={() => setDeleteTarget(null)} onConfirm={confirmDelete} />}
@@ -91,8 +105,15 @@ export function ApplicantsPage() {
   const [selected, setSelected] = useState(null);
   const [sort, setSort] = useState('Newest first');
   const filtered = useMemo(() => {
-    let rows = applicants.filter((person) => `${person.name} ${person.email} ${person.major} ${person.appliedTo}`.toLowerCase().includes(query.toLowerCase()) && (filter === 'All statuses' || person.status === filter));
+    let rows = applicants.filter((person) => `${person.name} ${person.email} ${person.major} ${person.appliedTo} ${person.skills.join(' ')}`.toLowerCase().includes(query.toLowerCase()) && (filter === 'All statuses' || person.status === filter));
     if (sort === 'Name A–Z') rows = [...rows].sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === 'Newest first') {
+      const appliedTimestamp = (person) => {
+        const timestamp = Date.parse(person.appliedAt || '');
+        return Number.isFinite(timestamp) ? timestamp : Number.POSITIVE_INFINITY;
+      };
+      rows = [...rows].sort((a, b) => appliedTimestamp(b) - appliedTimestamp(a));
+    }
     return rows;
   }, [applicants, filter, query, sort]);
   const setStatus = (person, status) => {
@@ -102,8 +123,8 @@ export function ApplicantsPage() {
   };
   return <div className="page-content">
     <PageHeader eyebrow="People behind the applications" title="Meet your applicants." description="Find the right people and make your next connection." action={<span className="role-badge">{applicants.length} candidates</span>} />
-    <div className="toolbar"><div className="search-field"><Search size={15} /><input className="field" placeholder="Search name, skill, or role..." value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search applicants" /></div><select className="field" value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="Filter by applicant status">{['All statuses', 'Applied', 'Shortlisted', 'Rejected'].map((value) => <option key={value}>{value}</option>)}</select><select className="field" value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort applicants"><option>Newest first</option><option>Name A–Z</option></select></div>
+    <div className="toolbar"><div className="search-field"><Search size={15} /><input className="field" placeholder="Search name, skill, or role..." value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search applicants" /></div><select className="field" value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="Filter by applicant status">{['All statuses', 'Applied', 'In review', 'Interview', 'Shortlisted', 'Rejected'].map((value) => <option key={value}>{value}</option>)}</select><select className="field" value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort applicants"><option>Newest first</option><option>Name A–Z</option></select></div>
     <section className="card"><div className="table-wrap">{filtered.length ? <table className="data-table"><thead><tr><th>Applicant</th><th>Education</th><th>Applied for</th><th>Skills</th><th>Status</th><th /></tr></thead><tbody>{filtered.map((person) => <tr key={person.id}><td><div className="table-person"><Avatar name={person.name} /><span><strong>{person.name}</strong><small>{person.email}</small></span></div></td><td>{person.school}<small>{person.major} · Class of {person.year}</small></td><td>{person.appliedTo}</td><td>{person.skills.slice(0, 2).join(', ')}</td><td><StatusBadge status={person.status} /></td><td><Button variant="secondary" size="small" onClick={() => setSelected(person)}>View profile</Button></td></tr>)}</tbody></table> : <EmptyState title="No applicants found" description="Try changing your search or status filter." />}</div></section>
-    {selected && <Modal title={selected.name} description={`${selected.major} · Class of ${selected.year}`} onClose={() => setSelected(null)} width="510px"><div className="applicant-profile"><div className="applicant-profile-head"><Avatar name={selected.name} size="lg" /><div><strong>{selected.name}</strong><small>{selected.school}</small><small>{selected.email}</small></div><StatusBadge status={selected.status} /></div><div className="detail-fact"><span>Applied for</span><strong>{selected.appliedTo}</strong></div><h3>Skills</h3><div className="skill-list">{selected.skills.map((skill) => <span className="skill-chip" key={skill}>{skill}</span>)}</div><h3>About</h3><p className="muted small">A thoughtful and motivated {selected.major.toLowerCase()} student interested in making a meaningful contribution and learning from a collaborative team.</p><h3>Recruiter actions</h3><div className="applicant-actions"><Button variant="secondary" onClick={() => setStatus(selected, 'Shortlisted')}><Check size={14} /> Shortlist</Button><Button variant="danger" onClick={() => setStatus(selected, 'Rejected')}><X size={14} /> Reject</Button></div></div></Modal>}
+    {selected && <Modal title={selected.name} description={`${selected.major} · Class of ${selected.year}`} onClose={() => setSelected(null)} width="510px"><div className="applicant-profile"><div className="applicant-profile-head"><Avatar name={selected.name} size="lg" /><div><strong>{selected.name}</strong><small>{selected.school}</small><small>{selected.email}</small></div><StatusBadge status={selected.status} /></div><div className="detail-fact"><span>Applied for</span><strong>{selected.appliedTo}</strong></div><h3>Skills</h3><div className="skill-list">{selected.skills.map((skill) => <span className="skill-chip" key={skill}>{skill}</span>)}</div><h3>About</h3><p className="muted small">A thoughtful and motivated {selected.major.toLowerCase()} student interested in making a meaningful contribution and learning from a collaborative team.</p><h3>Recruiter actions</h3><div className="applicant-actions"><Button variant="secondary" onClick={() => setStatus(selected, 'Shortlisted')}><Check size={14} /> Shortlist</Button><Button variant="primary" onClick={() => setStatus(selected, 'Interview')}>Move to interview</Button><Button variant="danger" onClick={() => setStatus(selected, 'Rejected')}><X size={14} /> Reject</Button></div></div></Modal>}
   </div>;
 }
