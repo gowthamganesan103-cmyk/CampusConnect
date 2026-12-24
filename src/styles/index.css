@@ -236,10 +236,11 @@ textarea.field { resize: vertical; min-height: 85px; }
 .menu-overlay { display: none; }
 
 .public-layout { min-height: 100vh; background: var(--surface); }
-.public-nav { height: 74px; display: flex; align-items: center; justify-content: space-between; max-width: 1200px; padding: 0 28px; margin: auto; }
+.public-nav { position: relative; height: 74px; display: flex; align-items: center; justify-content: space-between; max-width: 1200px; padding: 0 28px; margin: auto; }
 .public-links { display: flex; align-items: center; gap: 26px; font-size: 11px; color: var(--muted); }
 .public-links a:hover { color: var(--primary); }
 .public-actions { display: flex; gap: 9px; align-items: center; }
+.public-menu-button, .public-mobile-menu { display: none; }
 .hero { position: relative; overflow: hidden; max-width: 1200px; margin: 16px auto 0; border-radius: 25px; padding: 70px 7%; min-height: 520px; background: linear-gradient(115deg, #f3f1ff 0%, #f8f6ff 55%, #e8e8ff 100%); display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 40px; }
 :root.dark .hero { background: linear-gradient(115deg, #20203a 0%, #24233f 55%, #302d50 100%); }
 .hero-copy { position: relative; z-index: 2; }
@@ -469,6 +470,10 @@ textarea.field { resize: vertical; min-height: 85px; }
   .hero { margin-left: 18px; margin-right: 18px; }
 }
 @media (max-width: 760px) {
+  .public-menu-button { display: inline-grid !important; }
+  .public-mobile-menu { display: grid; position: absolute; top: calc(100% - 8px); left: 16px; right: 16px; z-index: 25; gap: 2px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 35px rgba(20,24,39,.16); }
+  .public-mobile-menu a { padding: 12px 10px; border-radius: 8px; font-size: 12px; font-weight: 650; }
+  .public-mobile-menu a:hover { background: var(--surface-soft); color: var(--primary); }
   .sidebar { transform: translateX(-100%); width: 270px; box-shadow: 15px 0 35px #14182718; }
   .sidebar.open { transform: translateX(0); }
   .main-area { margin-left: 0; }
