@@ -93,6 +93,13 @@ export function ApplicantsPage() {
   const filtered = useMemo(() => {
     let rows = applicants.filter((person) => `${person.name} ${person.email} ${person.major} ${person.appliedTo}`.toLowerCase().includes(query.toLowerCase()) && (filter === 'All statuses' || person.status === filter));
     if (sort === 'Name A–Z') rows = [...rows].sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === 'Newest first') {
+      const appliedTimestamp = (person) => {
+        const timestamp = Date.parse(person.appliedAt || '');
+        return Number.isFinite(timestamp) ? timestamp : Number.POSITIVE_INFINITY;
+      };
+      rows = [...rows].sort((a, b) => appliedTimestamp(b) - appliedTimestamp(a));
+    }
     return rows;
   }, [applicants, filter, query, sort]);
   const setStatus = (person, status) => {

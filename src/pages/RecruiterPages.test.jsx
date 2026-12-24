@@ -92,6 +92,22 @@ describe('recruiter applicant management', () => {
     ]);
   });
 
+  it('sorts applicants newest first by application date', () => {
+    renderApplicantsPage();
+
+    const rows = screen.getAllByRole('row').slice(1);
+    const names = rows.map((row) =>
+      within(row).getByText(/Jordan Lee|Avery Chen|Sam Rivera|Taylor Morgan/).textContent,
+    );
+
+    expect(names).toEqual([
+      'Avery Chen',
+      'Jordan Lee',
+      'Taylor Morgan',
+      'Sam Rivera',
+    ]);
+  });
+
   it('displays an applicant profile', () => {
     renderApplicantsPage();
 
