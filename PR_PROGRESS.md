@@ -1,0 +1,12 @@
+# Pull request progress
+
+These are independent improvements opened for review. No pull requests have been merged.
+
+| PR | Title | Branch | Status | Tests / build |
+|---|---|---|---|---|
+| [#9](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/9) | Reset opportunity pagination when filters change | `fix/opportunity-filter-pagination` | Open | 51 tests passed; build passed |
+| [#10](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/10) | Hide student search for non-student roles | `fix/role-aware-topbar-search` | Open | 51 tests passed; build passed |
+| [#11](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/11) | Add mobile navigation for public pages | `fix/public-mobile-navigation` | Open | 51 tests passed; build passed |
+| #12 | Connect student applications to recruiter applicant management | `feat/application-recruiter-workflow` | In progress | Pending |
+
+Target: up to 30 meaningful pull requests. Each PR remains separate and requires explicit approval before merging.
