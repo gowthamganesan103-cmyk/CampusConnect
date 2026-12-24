@@ -20,5 +20,6 @@ These are independent improvements opened for review. No pull requests have been
 | [#22](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/22) | Scope saved opportunities to student accounts | `fix/student-saved-opportunity-account-scope` | Open | 52 tests passed; build passed |
 | [#23](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/23) | Scope notifications to user accounts | `fix/notification-account-scope` | Open | 51 tests passed; build passed |
 | [#24](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/24) | Preserve student profiles per account | `fix/student-profile-account-scope` | Open | 51 tests passed; build passed |
+| [#25](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/25) | Preserve date-only application days | `fix/date-only-timezone-formatting` | Open | 51 tests passed; build passed |
 
 Target: up to 30 meaningful pull requests. Each PR remains separate and requires explicit approval before merging.
