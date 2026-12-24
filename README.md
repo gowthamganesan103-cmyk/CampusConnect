@@ -24,7 +24,7 @@ On the sign-in page, choose Student, Recruiter, or Admin. Any valid email addres
 
 - **Public:** landing, about, and contact.
 - **Authentication:** role selection, student/recruiter registration, password visibility, validation, remember-email, and a non-sending password-reset demo.
-- **Student:** overview and charts, searchable/filterable/sortable job and internship listings, saved opportunities, applications and status detail, profile editing, and resume filename demo.
+- **Student:** overview and charts, searchable/filterable/sortable job and internship listings, saved opportunities, account-scoped applications and status detail, profile editing, and resume filename demo.
 - **Recruiter:** overview and analytics, job/internship posting create/edit/delete, and applicant search, filtering, profile views, shortlist, and reject actions.
 - **Admin:** overview and charts, community management, account approval, listing removal, and application status management.
 - **Shared:** responsive navigation, light/dark theme, notifications, toast feedback, and confirmation dialogs.

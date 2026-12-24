@@ -25,7 +25,8 @@ export function DemoProvider({ children }) {
   const [profile, setProfile] = useState(() => getInitial('cc-profile', emptyProfile));
   const [jobs, setJobs] = useState(() => getInitial('cc-jobs', seedJobs));
   const [internships, setInternships] = useState(() => getInitial('cc-internships', seedInternships));
-  const [applications, setApplications] = useState(() => getInitial('cc-applications', seedApplications));
+  const [applications, setApplications] = useState(() => getInitial('cc-applications', seedApplications)
+    .map((application) => ({ ...application, studentEmail: application.studentEmail || emptyProfile.email })));
   const [savedIds, setSavedIds] = useState(() => getInitial('cc-saved', ['job-1', 'intern-2']));
   const [directory, setDirectory] = useState(() => getInitial('cc-directory', seedDirectory));
   const [applicants, setApplicants] = useState(() => getInitial('cc-applicants', seedApplicants));
@@ -87,11 +88,14 @@ export function DemoProvider({ children }) {
   }, [persist, savedIds]);
 
   const apply = useCallback((item, type) => {
-    const existing = applications.find((application) => application.jobId === item.id);
+    const studentEmail = (user?.email || profile.email).trim().toLowerCase();
+    const existing = applications.find((application) => application.jobId === item.id
+      && application.studentEmail?.toLowerCase() === studentEmail);
     if (existing) return { applied: false, application: existing };
     const nextApplication = {
       id: `app-${Date.now()}`,
       jobId: item.id,
+      studentEmail,
       title: item.title,
       company: item.company,
       type,
@@ -102,7 +106,7 @@ export function DemoProvider({ children }) {
     };
     persist('cc-applications', setApplications, [nextApplication, ...applications]);
     return { applied: true, application: nextApplication };
-  }, [applications, persist]);
+  }, [applications, persist, profile.email, user]);
 
   const savePosting = useCallback((item, type) => {
     const key = type === 'Internship' ? 'cc-internships' : 'cc-jobs';
@@ -137,11 +141,15 @@ export function DemoProvider({ children }) {
     persist('cc-notifications', setNotifications, notifications.map((note) => ({ ...note, unread: false })));
   }, [notifications, persist]);
 
+  const visibleApplications = user?.role === 'student'
+    ? applications.filter((application) => application.studentEmail?.toLowerCase() === user.email.toLowerCase())
+    : applications;
+
   const value = useMemo(() => ({
-    user, profile, jobs, internships, applications, savedIds, directory, applicants, notifications,
+    user, profile, jobs, internships, applications: visibleApplications, savedIds, directory, applicants, notifications,
     login, register, logout, updateProfile, toggleSaved, apply, savePosting,
     deletePosting, updateApplication, updateDirectoryStatus, updateApplicantStatus, markNotificationsRead,
-  }), [user, profile, jobs, internships, applications, savedIds, directory, applicants, notifications, login, register, logout, updateProfile, toggleSaved, apply, savePosting, deletePosting, updateApplication, updateDirectoryStatus, updateApplicantStatus, markNotificationsRead]);
+  }), [user, profile, jobs, internships, applications, visibleApplications, savedIds, directory, applicants, notifications, login, register, logout, updateProfile, toggleSaved, apply, savePosting, deletePosting, updateApplication, updateDirectoryStatus, updateApplicantStatus, markNotificationsRead]);
 
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;
 }

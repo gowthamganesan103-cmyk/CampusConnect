@@ -15,11 +15,11 @@ export const seedInternships = [
 ];
 
 export const seedApplications = [
-  { id: 'app-1', jobId: 'job-2', title: 'Frontend Engineer', company: 'Vercel', type: 'Job', status: 'Interview', appliedAt: '2026-12-14', updatedAt: '2026-12-19', interviewAt: '2027-01-08', note: 'Technical conversation scheduled for next week.' },
-  { id: 'app-2', jobId: 'intern-1', title: 'Software Engineering Intern', company: 'Stripe', type: 'Internship', status: 'In review', appliedAt: '2026-12-12', updatedAt: '2026-12-18', note: 'Your application is being reviewed by the hiring team.' },
-  { id: 'app-3', jobId: 'job-1', title: 'Product Designer', company: 'Linear', type: 'Job', status: 'Applied', appliedAt: '2026-12-10', updatedAt: '2026-12-10', note: 'Application submitted successfully.' },
-  { id: 'app-4', jobId: 'intern-2', title: 'Visual Design Intern', company: 'Dropbox', type: 'Internship', status: 'Shortlisted', appliedAt: '2026-12-07', updatedAt: '2026-12-15', note: 'The team would like to learn more about your portfolio.' },
-  { id: 'app-5', jobId: 'job-4', title: 'Data Analyst', company: 'Figma', type: 'Job', status: 'Rejected', appliedAt: '2026-11-30', updatedAt: '2026-12-06', note: 'The team decided to move forward with other candidates.' },
+  { id: 'app-1', jobId: 'job-2', studentEmail: 'alex.morgan@campus.edu', title: 'Frontend Engineer', company: 'Vercel', type: 'Job', status: 'Interview', appliedAt: '2026-12-14', updatedAt: '2026-12-19', interviewAt: '2027-01-08', note: 'Technical conversation scheduled for next week.' },
+  { id: 'app-2', jobId: 'intern-1', studentEmail: 'alex.morgan@campus.edu', title: 'Software Engineering Intern', company: 'Stripe', type: 'Internship', status: 'In review', appliedAt: '2026-12-12', updatedAt: '2026-12-18', note: 'Your application is being reviewed by the hiring team.' },
+  { id: 'app-3', jobId: 'job-1', studentEmail: 'alex.morgan@campus.edu', title: 'Product Designer', company: 'Linear', type: 'Job', status: 'Applied', appliedAt: '2026-12-10', updatedAt: '2026-12-10', note: 'Application submitted successfully.' },
+  { id: 'app-4', jobId: 'intern-2', studentEmail: 'alex.morgan@campus.edu', title: 'Visual Design Intern', company: 'Dropbox', type: 'Internship', status: 'Shortlisted', appliedAt: '2026-12-07', updatedAt: '2026-12-15', note: 'The team would like to learn more about your portfolio.' },
+  { id: 'app-5', jobId: 'job-4', studentEmail: 'alex.morgan@campus.edu', title: 'Data Analyst', company: 'Figma', type: 'Job', status: 'Rejected', appliedAt: '2026-11-30', updatedAt: '2026-12-06', note: 'The team decided to move forward with other candidates.' },
 ];
 
 export const seedApplicants = [
