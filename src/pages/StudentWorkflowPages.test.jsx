@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { DemoProvider } from '../context/DemoContext';
+import { DemoProvider, useDemo } from '../context/DemoContext';
 import { ToastProvider } from '../context/ToastContext';
 import {
   ApplicationsPage,
@@ -9,6 +9,18 @@ import {
   ProfilePage,
   StudentDashboard,
 } from './StudentPages';
+
+function ProfileAccountHarness() {
+  const { profile, login, updateProfile } = useDemo();
+  return (
+    <div>
+      <p>{profile.bio}</p>
+      <button onClick={() => login({ email: 'jamie@school.edu', role: 'student' })}>Switch to Jamie</button>
+      <button onClick={() => login({ email: 'alex.morgan@campus.edu', role: 'student' })}>Switch to Alex</button>
+      <button onClick={() => updateProfile({ bio: 'Jamie private profile' })}>Update profile</button>
+    </div>
+  );
+}
 
 function renderStudentPage(Page) {
   return render(
@@ -59,9 +71,29 @@ describe('student workflow pages', () => {
     fireEvent.change(screen.getByLabelText('Skills'), { target: { value: 'Java, SQL, React' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(screen.getByRole('heading', { name: 'Alex Updated' })).toBeInTheDocument();
-    const profile = JSON.parse(window.localStorage.getItem('cc-profile'));
+    const profile = JSON.parse(window.localStorage.getItem('cc-profiles-by-user'))['alex.morgan@campus.edu'];
     expect(profile.skills).toEqual(['Java', 'SQL', 'React']);
     expect(profile.name).toBe('Alex Updated');
+  });
+
+  it('preserves profile edits when switching between student accounts', () => {
+    window.localStorage.setItem('cc-user', JSON.stringify({ name: 'Alex Morgan', email: 'alex.morgan@campus.edu', role: 'student' }));
+    window.localStorage.setItem('cc-profile', JSON.stringify({
+      name: 'Alex Morgan',
+      email: 'alex.morgan@campus.edu',
+      bio: 'Alex private profile',
+    }));
+    renderStudentPage(ProfileAccountHarness);
+    expect(screen.getByText('Alex private profile')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Jamie' }));
+    expect(screen.getByText(/Curious computer science student/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Update profile' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Alex' }));
+    expect(screen.getByText('Alex private profile')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Jamie' }));
+    expect(screen.getByText('Jamie private profile')).toBeInTheDocument();
   });
 
   it('rejects unsupported resume file types', () => {
