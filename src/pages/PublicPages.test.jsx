@@ -64,6 +64,18 @@ describe('public pages', () => {
     expect(screen.getByRole('link', { name: /log in/i })).toHaveAttribute('href', '/login');
   });
 
+  it('opens and closes the mobile public navigation menu', () => {
+    renderPublic(<PublicNav />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+
+    expect(screen.getByRole('navigation', { name: 'Mobile public navigation' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Close navigation menu' })).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close navigation menu' }));
+    expect(screen.queryByRole('navigation', { name: 'Mobile public navigation' })).not.toBeInTheDocument();
+  });
+
   it('renders the about page values', () => {
     renderPublic(<AboutPage />);
 
