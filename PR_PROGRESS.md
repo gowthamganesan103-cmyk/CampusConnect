@@ -10,5 +10,6 @@ These are independent improvements opened for review. No pull requests have been
 | [#12](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/12) | Connect student applications to recruiter applicant management | `feat/application-recruiter-workflow` | Open | 52 tests passed; build passed |
 | [#13](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/13) | Keep opportunity detail back navigation in the workspace | `fix/opportunity-detail-back-fallback` | Open | 52 tests passed; build passed |
 | [#14](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/14) | Let recruiters move applicants to interview | `feat/recruiter-interview-status` | Open | 51 tests passed; build passed |
+| [#15](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/15) | Reject whitespace-only contact submissions | `fix/contact-whitespace-validation` | Open | 51 tests passed; build passed |
 
 Target: up to 30 meaningful pull requests. Each PR remains separate and requires explicit approval before merging.
