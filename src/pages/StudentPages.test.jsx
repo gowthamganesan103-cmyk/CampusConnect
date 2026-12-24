@@ -4,7 +4,7 @@ import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-d
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DemoProvider } from '../context/DemoContext';
 import { ToastProvider } from '../context/ToastContext';
-import { ApplicationsPage, OpportunityListPage, SavedOpportunitiesPage } from './StudentPages';
+import { ApplicationsPage, OpportunityDetailPage, OpportunityListPage, SavedOpportunitiesPage } from './StudentPages';
 
 function SearchContextLayout() {
   const [search, setSearch] = useState('No matching opportunity');
@@ -25,6 +25,7 @@ function renderStudentRoute(path = '/app/jobs') {
         <DemoProvider>
           <Routes>
             <Route path="/app/jobs" element={<OpportunityListPage type="Job" />} />
+            <Route path="/app/jobs/:id" element={<OpportunityDetailPage type="Job" />} />
             <Route path="/app/saved" element={<SavedOpportunitiesPage />} />
             <Route path="/app/applications" element={<ApplicationsPage />} />
           </Routes>
@@ -135,7 +136,9 @@ describe('student opportunity listings', () => {
     renderStudentRoute('/app/saved');
     expect(screen.getByText('Product Designer')).toBeInTheDocument();
     expect(screen.getByText('Visual Design Intern')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Product Designer from saved' }));
+    const removeButton = screen.getByRole('button', { name: 'Remove Product Designer from saved' });
+    expect(removeButton).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(removeButton);
     expect(screen.queryByText('Product Designer')).not.toBeInTheDocument();
     expect(JSON.parse(window.localStorage.getItem('cc-saved-by-user'))['alex.morgan@campus.edu']).toEqual(['intern-2']);
   });
@@ -155,5 +158,16 @@ describe('student opportunity listings', () => {
     const savedByUser = JSON.parse(window.localStorage.getItem('cc-saved-by-user'));
     expect(savedByUser['jamie@school.edu']).toEqual(['job-1']);
     expect(savedByUser['alex.morgan@campus.edu']).toEqual(['job-1', 'intern-2']);
+  });
+
+  it('exposes bookmark toggle state on opportunity details', () => {
+    window.localStorage.setItem('cc-saved', JSON.stringify([]));
+    renderStudentRoute('/app/jobs/job-1');
+    const saveButton = screen.getByRole('button', { name: 'Save opportunity' });
+    expect(saveButton).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(saveButton);
+    const savedButtons = screen.getAllByRole('button', { name: 'Remove from saved' });
+    expect(savedButtons).toHaveLength(2);
+    savedButtons.forEach((button) => expect(button).toHaveAttribute('aria-pressed', 'true'));
   });
 });
