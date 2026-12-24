@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DemoProvider } from '../context/DemoContext';
 import { ToastProvider } from '../context/ToastContext';
-import { ApplicantsPage } from './RecruiterPages';
+import { ApplicantsPage, PostingsPage } from './RecruiterPages';
 
 function renderApplicantsPage() {
   return render(
@@ -12,6 +12,18 @@ function renderApplicantsPage() {
       <ToastProvider>
         <DemoProvider>
           <ApplicantsPage />
+        </DemoProvider>
+      </ToastProvider>
+    </MemoryRouter>,
+  );
+}
+
+function renderPostingsPage() {
+  return render(
+    <MemoryRouter>
+      <ToastProvider>
+        <DemoProvider>
+          <PostingsPage />
         </DemoProvider>
       </ToastProvider>
     </MemoryRouter>,
@@ -192,5 +204,44 @@ describe('recruiter applicant management', () => {
     });
 
     expect(screen.getByText('No applicants found')).toBeInTheDocument();
+  });
+});
+
+describe('recruiter posting management', () => {
+  beforeEach(() => window.localStorage.clear());
+  afterEach(cleanup);
+
+  it('rejects whitespace-only required fields and trims valid posting content', () => {
+    renderPostingsPage();
+    fireEvent.click(screen.getByRole('button', { name: /create posting/i }));
+    fireEvent.change(screen.getByLabelText('Role title'), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText('Company'), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText('Location'), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText('Salary / stipend'), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText('Skills (separate with commas)'), { target: { value: ' , , ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Publish posting' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter non-blank values');
+    expect(window.localStorage.getItem('cc-jobs')).toBeNull();
+    expect(screen.getByLabelText('Role title')).toHaveFocus();
+
+    fireEvent.change(screen.getByLabelText('Role title'), { target: { value: ' Product Designer ' } });
+    fireEvent.change(screen.getByLabelText('Company'), { target: { value: ' Acme Studio ' } });
+    fireEvent.change(screen.getByLabelText('Location'), { target: { value: ' Remote ' } });
+    fireEvent.change(screen.getByLabelText('Salary / stipend'), { target: { value: ' $90k ' } });
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: ' Build useful tools. ' } });
+    fireEvent.change(screen.getByLabelText('Skills (separate with commas)'), { target: { value: ' React, , Figma ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Publish posting' }));
+
+    const createdPosting = JSON.parse(window.localStorage.getItem('cc-jobs')).find((posting) => posting.title === 'Product Designer');
+    expect(createdPosting).toMatchObject({
+      company: 'Acme Studio',
+      location: 'Remote',
+      salary: '$90k',
+      description: 'Build useful tools.',
+      skills: ['React', 'Figma'],
+      logo: 'A',
+    });
   });
 });
