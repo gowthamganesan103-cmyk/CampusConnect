@@ -76,7 +76,17 @@ describe('student workflow pages', () => {
     expect(screen.getAllByLabelText('Unread')).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Mark all as read' }));
     expect(screen.queryAllByLabelText('Unread')).toHaveLength(0);
-    const notifications = JSON.parse(window.localStorage.getItem('cc-notifications'));
+    const notifications = JSON.parse(window.localStorage.getItem('cc-notifications-by-user'))['alex.morgan@campus.edu'];
     expect(notifications.every((notification) => notification.unread === false)).toBe(true);
+  });
+
+  it('does not show another student account the legacy notifications', () => {
+    window.localStorage.setItem('cc-user', JSON.stringify({ email: 'jamie@school.edu', role: 'student' }));
+    window.localStorage.setItem('cc-notifications', JSON.stringify([
+      { id: 'private-note', title: 'Private interview update', body: 'Your interview is confirmed.', time: 'Just now', unread: true },
+    ]));
+    renderStudentPage(NotificationsPage);
+    expect(screen.queryByText('Private interview update')).not.toBeInTheDocument();
+    expect(screen.getByText('You’re all caught up')).toBeInTheDocument();
   });
 });
