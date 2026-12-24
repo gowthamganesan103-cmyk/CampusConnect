@@ -22,5 +22,6 @@ These are independent improvements opened for review. No pull requests have been
 | [#24](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/24) | Preserve student profiles per account | `fix/student-profile-account-scope` | Open | 51 tests passed; build passed |
 | [#25](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/25) | Preserve date-only application days | `fix/date-only-timezone-formatting` | Open | 51 tests passed; build passed |
 | [#26](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/26) | Validate recruiter posting content | `fix/recruiter-posting-content-validation` | Open | 51 tests passed; build passed |
+| [#27](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/27) | Support keyboard navigation in tab lists | `fix/keyboard-tab-navigation` | Open | 53 tests passed; build passed |
 
 Target: up to 30 meaningful pull requests. Each PR remains separate and requires explicit approval before merging.
