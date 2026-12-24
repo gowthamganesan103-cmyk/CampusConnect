@@ -16,5 +16,6 @@ These are independent improvements opened for review. No pull requests have been
 | [#18](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/18) | Clear all opportunity search sources | `fix/clear-opportunity-search-sources` | Open | 51 tests passed; build passed |
 | [#19](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/19) | Include applicant skills in recruiter search | `fix/recruiter-applicant-skill-search` | Open | 51 tests passed; build passed |
 | [#20](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/20) | Refresh application notes on status changes | `fix/application-status-update-notes` | Open | 50 tests passed; build passed |
+| [#21](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/21) | Scope applications to student accounts | `fix/student-application-account-scope` | Open | 52 tests passed; build passed |
 
 Target: up to 30 meaningful pull requests. Each PR remains separate and requires explicit approval before merging.
