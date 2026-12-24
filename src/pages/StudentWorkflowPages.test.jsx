@@ -1,0 +1,82 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { DemoProvider } from '../context/DemoContext';
+import { ToastProvider } from '../context/ToastContext';
+import {
+  ApplicationsPage,
+  NotificationsPage,
+  ProfilePage,
+  StudentDashboard,
+} from './StudentPages';
+
+function renderStudentPage(Page) {
+  return render(
+    <MemoryRouter>
+      <ToastProvider>
+        <DemoProvider>
+          <Page />
+        </DemoProvider>
+      </ToastProvider>
+    </MemoryRouter>,
+  );
+}
+
+describe('student workflow pages', () => {
+  beforeEach(() => window.localStorage.clear());
+  afterEach(cleanup);
+
+  it('renders dashboard metrics and interview activity', () => {
+    renderStudentPage(StudentDashboard);
+    expect(screen.getByText('Applications sent')).toBeInTheDocument();
+    expect(screen.getAllByText('In review').length).toBeGreaterThan(0);
+    expect(screen.getByText('Interviews')).toBeInTheDocument();
+    expect(screen.getAllByText('Shortlisted').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Coming up').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Frontend Engineer').length).toBeGreaterThan(0);
+  });
+
+  it('filters applications by status', () => {
+    renderStudentPage(ApplicationsPage);
+    fireEvent.click(screen.getByRole('tab', { name: 'Interview' }));
+    expect(screen.getByText('Frontend Engineer')).toBeInTheDocument();
+    expect(screen.queryByText('Product Designer')).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Interview' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('opens application details', () => {
+    renderStudentPage(ApplicationsPage);
+    fireEvent.click(screen.getAllByRole('button', { name: 'View details' })[0]);
+    expect(screen.getByText('Application status')).toBeInTheDocument();
+    expect(screen.getByText('Technical conversation scheduled for next week.')).toBeInTheDocument();
+    expect(screen.getByText('Application journey')).toBeInTheDocument();
+  });
+
+  it('updates profile and persists skills', () => {
+    renderStudentPage(ProfilePage);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
+    fireEvent.change(screen.getByLabelText('Full name'), { target: { value: 'Alex Updated' } });
+    fireEvent.change(screen.getByLabelText('Skills'), { target: { value: 'Java, SQL, React' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(screen.getByRole('heading', { name: 'Alex Updated' })).toBeInTheDocument();
+    const profile = JSON.parse(window.localStorage.getItem('cc-profile'));
+    expect(profile.skills).toEqual(['Java', 'SQL', 'React']);
+    expect(profile.name).toBe('Alex Updated');
+  });
+
+  it('rejects unsupported resume file types', () => {
+    renderStudentPage(ProfilePage);
+    const file = new File(['invalid'], 'resume.exe', { type: 'application/octet-stream' });
+    fireEvent.change(screen.getByLabelText('Upload resume'), { target: { files: [file] } });
+    expect(screen.getByText('Add your resume')).toBeInTheDocument();
+  });
+
+  it('marks all notifications as read', () => {
+    renderStudentPage(NotificationsPage);
+    expect(screen.getAllByLabelText('Unread')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Mark all as read' }));
+    expect(screen.queryAllByLabelText('Unread')).toHaveLength(0);
+    const notifications = JSON.parse(window.localStorage.getItem('cc-notifications'));
+    expect(notifications.every((notification) => notification.unread === false)).toBe(true);
+  });
+});
