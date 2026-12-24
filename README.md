@@ -18,7 +18,7 @@ npm test
 
 ## Demo access
 
-On the sign-in page, choose Student, Recruiter, or Admin. Any valid email address and a password of at least eight characters will start a demo session. Registration is available for students and recruiters. Passwords are never stored. Profile, listing, application, saved opportunity, notification, and theme demo data is stored in this browser’s `localStorage`; student applications, saved opportunities, and notifications are scoped to the signed-in email. Older unscoped data remains assigned to the Alex Morgan demo account. Data is not sent to a server.
+On the sign-in page, choose Student, Recruiter, or Admin. Any valid email address and a password of at least eight characters will start a demo session. Registration is available for students and recruiters. Passwords are never stored. Profile, listing, application, saved opportunity, notification, and theme demo data is stored in this browser’s `localStorage`; student profiles, applications, saved opportunities, and notifications are scoped to the signed-in email. Older unscoped data remains assigned to the Alex Morgan demo account. Data is not sent to a server.
 
 ## Main areas
 
