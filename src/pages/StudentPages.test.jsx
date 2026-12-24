@@ -1,10 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DemoProvider } from '../context/DemoContext';
 import { ToastProvider } from '../context/ToastContext';
-import { OpportunityListPage, SavedOpportunitiesPage } from './StudentPages';
+import { ApplicationsPage, OpportunityListPage, SavedOpportunitiesPage } from './StudentPages';
 
 function SearchContextLayout() {
   const [search, setSearch] = useState('No matching opportunity');
@@ -26,6 +26,7 @@ function renderStudentRoute(path = '/app/jobs') {
           <Routes>
             <Route path="/app/jobs" element={<OpportunityListPage type="Job" />} />
             <Route path="/app/saved" element={<SavedOpportunitiesPage />} />
+            <Route path="/app/applications" element={<ApplicationsPage />} />
           </Routes>
         </DemoProvider>
       </ToastProvider>
@@ -62,6 +63,39 @@ describe('student opportunity listings', () => {
     expect(screen.getByRole('button', { name: /applied/i })).toBeDisabled();
     const stored = JSON.parse(window.localStorage.getItem('cc-applications'));
     expect(stored.some((application) => application.jobId === 'job-3' && application.status === 'Applied')).toBe(true);
+  });
+
+  it('only shows application history for the signed-in student', () => {
+    window.localStorage.setItem('cc-user', JSON.stringify({
+      name: 'Jamie Student',
+      email: 'jamie@school.edu',
+      role: 'student',
+    }));
+
+    renderStudentRoute('/app/applications');
+
+    expect(screen.getByText('Nothing in this view yet')).toBeInTheDocument();
+    expect(screen.queryByText('Frontend Engineer')).not.toBeInTheDocument();
+  });
+
+  it('allows another student to apply to a role already applied to by the demo student', () => {
+    window.localStorage.setItem('cc-user', JSON.stringify({
+      name: 'Jamie Student',
+      email: 'jamie@school.edu',
+      role: 'student',
+    }));
+
+    renderStudentRoute();
+
+    const frontendRole = screen.getByRole('heading', { name: 'Frontend Engineer' }).closest('article');
+    const applyButton = within(frontendRole).getByRole('button', { name: 'Apply now' });
+    expect(applyButton).toBeEnabled();
+    fireEvent.click(applyButton);
+
+    const applications = JSON.parse(window.localStorage.getItem('cc-applications'));
+    const frontendApplications = applications.filter((application) => application.jobId === 'job-2');
+    expect(frontendApplications).toHaveLength(2);
+    expect(frontendApplications.find((application) => application.studentEmail === 'jamie@school.edu')).toBeDefined();
   });
 
   it('searches and paginates results', () => {
