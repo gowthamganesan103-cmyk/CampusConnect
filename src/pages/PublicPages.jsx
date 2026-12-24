@@ -1,4 +1,6 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight, BriefcaseBusiness, Building2, Check, Compass, GraduationCap, HeartHandshake, Layers3, Mail, Sparkles, Target, UsersRound, Zap } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Logo } from '../components/UI';
 import { useToast } from '../context/ToastContext';
@@ -17,13 +19,15 @@ export function PublicLayout({ children }) {
 }
 
 export function PublicNav() {
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className="public-nav">
       <Logo />
       <nav className="public-links" aria-label="Public navigation">
         <a href="/#features">Why CampusConnect</a><a href="/#about">Our story</a><a href="/#testimonials">Stories</a><Link to="/contact">Contact</Link>
       </nav>
-      <div className="public-actions"><Link className="button button-ghost" to="/login">Log in</Link><Link className="button button-primary" to="/register/student">Get started <ArrowRight size={14} /></Link></div>
+      <div className="public-actions"><Link className="button button-ghost" to="/login">Log in</Link><Link className="button button-primary" to="/register/student">Get started <ArrowRight size={14} /></Link><button className="icon-button public-menu-button" type="button" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button></div>
+      {menuOpen && <nav className="public-mobile-menu" aria-label="Mobile public navigation"><a href="/#features" onClick={() => setMenuOpen(false)}>Why CampusConnect</a><a href="/#about" onClick={() => setMenuOpen(false)}>Our story</a><a href="/#testimonials" onClick={() => setMenuOpen(false)}>Stories</a><Link to="/contact" onClick={() => setMenuOpen(false)}>Contact</Link></nav>}
     </header>
   );
 }
