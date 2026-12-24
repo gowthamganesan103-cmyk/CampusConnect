@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useOutletContext, useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowDownWideNarrow, ArrowLeft, ArrowRight, Bookmark, BriefcaseBusiness, CalendarDays, Check,
@@ -111,6 +111,14 @@ export function OpportunityListPage({ type = 'Job' }) {
   }, [items, effectiveSearch, category, location, sort]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
+
+  useEffect(() => {
+    setPage(1);
+  }, [effectiveSearch, category, location, sort]);
+
+  useEffect(() => {
+    if (page > pageCount) setPage(pageCount);
+  }, [page, pageCount]);
 
   const doApply = (item) => {
     const result = apply(item, type);
