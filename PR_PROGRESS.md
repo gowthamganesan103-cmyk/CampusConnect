@@ -18,5 +18,6 @@ These are independent improvements opened for review. No pull requests have been
 | [#20](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/20) | Refresh application notes on status changes | `fix/application-status-update-notes` | Open | 50 tests passed; build passed |
 | [#21](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/21) | Scope applications to student accounts | `fix/student-application-account-scope` | Open | 52 tests passed; build passed |
 | [#22](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/22) | Scope saved opportunities to student accounts | `fix/student-saved-opportunity-account-scope` | Open | 52 tests passed; build passed |
+| [#23](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/23) | Scope notifications to user accounts | `fix/notification-account-scope` | Open | 51 tests passed; build passed |
 
 Target: up to 30 meaningful pull requests. Each PR remains separate and requires explicit approval before merging.
