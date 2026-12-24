@@ -18,14 +18,14 @@ npm test
 
 ## Demo access
 
-On the sign-in page, choose Student, Recruiter, or Admin. Any valid email address and a password of at least eight characters will start a demo session. Registration is available for students and recruiters. Passwords are never stored. Profile, listing, application, notification, and theme demo data is stored in this browser’s `localStorage`; student profiles are stored per signed-in email so switching accounts retains their separate profile data. Data is not sent to a server.
+On the sign-in page, choose Student, Recruiter, or Admin. Any valid email address and a password of at least eight characters will start a demo session. Registration is available for students and recruiters. Passwords are never stored. Profile, listing, application, saved opportunity, notification, and theme demo data is stored in this browser’s `localStorage`; student profiles, applications, saved opportunities, and notifications are scoped to the signed-in email. Older unscoped data remains assigned to the Alex Morgan demo account. Data is not sent to a server.
 
 ## Main areas
 
 - **Public:** landing, about, and contact.
 - **Authentication:** role selection, student/recruiter registration, password visibility, validation, remember-email, and a non-sending password-reset demo.
-- **Student:** overview and charts, searchable/filterable/sortable job and internship listings, saved opportunities, applications and status detail, profile editing, and resume filename demo.
-- **Recruiter:** overview and analytics, job/internship posting create/edit/delete, and applicant search, filtering, profile views, shortlist, and reject actions.
+- **Student:** overview and charts, searchable/filterable/sortable job and internship listings, saved opportunities, account-scoped applications and status detail, profile editing with full-name validation, and resume filename demo. Submitted applications appear in the recruiter applicant queue.
+- **Recruiter:** overview and analytics, job/internship posting create/edit/delete, and applicant search, filtering, profile views, shortlist, and reject actions. Applicant status changes are reflected in the linked student application.
 - **Admin:** overview and charts, community management, account approval, listing removal, and application status management.
 - **Shared:** responsive navigation, light/dark theme, notifications, toast feedback, and confirmation dialogs.
 
