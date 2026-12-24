@@ -13,5 +13,6 @@ These are independent improvements opened for review. No pull requests have been
 | [#15](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/15) | Reject whitespace-only contact submissions | `fix/contact-whitespace-validation` | Open | 51 tests passed; build passed |
 | [#16](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/16) | Manage keyboard focus in modal dialogs | `fix/modal-focus-management` | Open | 51 tests passed; build passed |
 | [#17](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/17) | Sort recruiter applicants by application date | `fix/recruiter-applicant-date-sort` | Open | 51 tests passed; build passed |
+| [#18](https://github.com/gowthamganesan103-cmyk/CampusConnect/pull/18) | Clear all opportunity search sources | `fix/clear-opportunity-search-sources` | Open | 51 tests passed; build passed |
 
 Target: up to 30 meaningful pull requests. Each PR remains separate and requires explicit approval before merging.
