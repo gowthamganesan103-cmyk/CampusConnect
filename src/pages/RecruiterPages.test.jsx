@@ -60,6 +60,17 @@ describe('recruiter applicant management', () => {
     expect(screen.getByText('Sam Rivera')).toBeInTheDocument();
   });
 
+  it('searches applicants by skill', () => {
+    renderApplicantsPage();
+
+    fireEvent.change(screen.getByLabelText('Search applicants'), {
+      target: { value: 'typescript' },
+    });
+
+    expect(screen.getByText('Jordan Lee')).toBeInTheDocument();
+    expect(screen.queryByText('Avery Chen')).not.toBeInTheDocument();
+  });
+
   it('filters applicants by status', () => {
     renderApplicantsPage();
 

@@ -91,7 +91,7 @@ export function ApplicantsPage() {
   const [selected, setSelected] = useState(null);
   const [sort, setSort] = useState('Newest first');
   const filtered = useMemo(() => {
-    let rows = applicants.filter((person) => `${person.name} ${person.email} ${person.major} ${person.appliedTo}`.toLowerCase().includes(query.toLowerCase()) && (filter === 'All statuses' || person.status === filter));
+    let rows = applicants.filter((person) => `${person.name} ${person.email} ${person.major} ${person.appliedTo} ${person.skills.join(' ')}`.toLowerCase().includes(query.toLowerCase()) && (filter === 'All statuses' || person.status === filter));
     if (sort === 'Name A–Z') rows = [...rows].sort((a, b) => a.name.localeCompare(b.name));
     return rows;
   }, [applicants, filter, query, sort]);
